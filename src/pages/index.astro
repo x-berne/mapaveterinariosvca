@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import FiltroVeterinarios from '../components/FiltroVeterinarios.astro';
 import MapaArgentina, {
 	type ProvinciaNode,
 } from '../components/MapaArgentina.astro';
@@ -29,6 +30,7 @@ import veterinarios from '../data/veterinarios.json';
 			<h1 class="mb-md text-center">
 				Red de Médicos Veterinarios en Argentina
 			</h1>
+			<FiltroVeterinarios provincias={veterinarios as ProvinciaNode[]} />
 			<MapaArgentina provincias={veterinarios as ProvinciaNode[]} />
 			<ModalLocalidad />
 		</main>

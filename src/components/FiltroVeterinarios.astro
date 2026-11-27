@@ -1,0 +1,518 @@
+---
+import type { ProvinciaNode } from './MapaArgentina.astro';
+
+interface Props {
+	provincias?: ProvinciaNode[];
+}
+
+const { provincias = [] } = Astro.props;
+
+const sortedProvincias = [...provincias].sort((a, b) =>
+	a.nombre.localeCompare(b.nombre, 'es-AR'),
+);
+
+// Extract clean specialty suggestions for <datalist> from existing dataset
+const specialtyMap = new Map<string, string>();
+for (const prov of provincias) {
+	for (const loc of prov.localidades) {
+		for (const vet of loc.veterinarios) {
+			const parts = vet.especialidad
+				.split(/(?:\s+-\s+|\s+\/\s+|\.\s+|,\s+)/)
+				.map((part) => part.replace(/\.$/, '').trim())
+				.filter((part) => part.length >= 3 && part.length <= 50);
+
+			for (const part of parts) {
+				const key = part
+					.normalize('NFD')
+					.replace(/[\u0300-\u036f]/g, '')
+					.toLowerCase();
+				if (!specialtyMap.has(key)) {
+					specialtyMap.set(key, part);
+				}
+			}
+		}
+	}
+}
+
+const specialtySuggestions = Array.from(specialtyMap.values()).sort((a, b) =>
+	a.localeCompare(b, 'es-AR'),
+);
+
+const serializedProvincias = JSON.stringify(sortedProvincias);
+---
+
+<search
+	aria-labelledby="vca-filtro-title"
+	class="vca-filter-root mx-auto mb-lg w-full max-w-3xl"
+	data-vca-filter
+>
+	<div
+		class="rounded-xl border border-border bg-surface p-md shadow-xs sm:p-lg"
+	>
+		<h2
+			id="vca-filtro-title"
+			class="font-display text-2xl font-semibold text-primary"
+		>
+			Ingresá algún dato para buscar
+		</h2>
+		<p class="mt-xs font-sans text-sm text-text-muted">
+			Completá uno o más campos para encontrar profesionales en la red.
+		</p>
+
+		<form
+			action="#vca-filtro-title"
+			method="get"
+			novalidate
+			aria-labelledby="vca-filtro-title"
+			class="mt-md flex flex-col gap-md"
+			data-vca-filter-form
+		>
+			<div class="grid grid-cols-1 gap-md sm:grid-cols-3">
+				<div class="vca-field">
+					<label for="vca-filtro-nombre" class="vca-label">Nombre</label>
+					<input
+						type="search"
+						id="vca-filtro-nombre"
+						name="nombre"
+						autocomplete="off"
+						autocorrect="off"
+						autocapitalize="none"
+						spellcheck="false"
+						enterkeyhint="search"
+						placeholder="Ej: Diana, Sutera..."
+						class="vca-control"
+						data-filter-nombre
+					/>
+				</div>
+
+				<div class="vca-field">
+					<label for="vca-filtro-provincia" class="vca-label">Provincia</label>
+					<select
+						id="vca-filtro-provincia"
+						name="provincia"
+						class="vca-control vca-select"
+						data-filter-provincia
+					>
+						<option value="">Todas las provincias</option>
+						{
+							sortedProvincias.map((prov) => (
+								<option value={prov.id}>{prov.nombre}</option>
+							))
+						}
+					</select>
+				</div>
+
+				<div class="vca-field">
+					<label for="vca-filtro-especialidad" class="vca-label">
+						Especialidad
+					</label>
+					<input
+						type="search"
+						id="vca-filtro-especialidad"
+						name="especialidad"
+						list="vca-filtro-especialidades"
+						autocomplete="off"
+						autocorrect="off"
+						autocapitalize="none"
+						spellcheck="false"
+						enterkeyhint="search"
+						placeholder="Ej: felina, fitoterapia..."
+						class="vca-control"
+						data-filter-especialidad
+					/>
+					<datalist id="vca-filtro-especialidades">
+						{specialtySuggestions.map((esp) => <option value={esp} />)}
+					</datalist>
+				</div>
+			</div>
+
+			<div
+				id="vca-filtro-error"
+				role="alert"
+				aria-live="assertive"
+				class="vca-filter-error items-start gap-sm rounded-lg border border-danger bg-danger-subtle px-md py-sm font-sans text-sm font-medium text-danger-text"
+				data-filter-error
+				hidden
+			>
+				<svg
+					aria-hidden="true"
+					focusable="false"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.25"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="mt-0.5 h-5 w-5 shrink-0 text-danger"
+				>
+					<circle cx="12" cy="12" r="10"></circle>
+					<path d="M12 8v4"></path>
+					<path d="M12 16h.01"></path>
+				</svg>
+				<span>
+					Debés ingresar al menos un dato (nombre, provincia o especialidad)
+					para realizar la búsqueda.
+				</span>
+			</div>
+
+			<div class="flex justify-end">
+				<button
+					type="submit"
+					class="vca-search-submit inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-sm rounded-lg bg-secondary px-lg py-sm font-sans text-base font-semibold text-secondary-foreground shadow-xs hover:bg-secondary-hover active:bg-secondary-active sm:w-auto"
+				>
+					<svg
+						aria-hidden="true"
+						focusable="false"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="h-4 w-4 shrink-0"
+					>
+						<circle cx="11" cy="11" r="8"></circle>
+						<path d="m21 21-4.3-4.3"></path>
+					</svg>
+					<span>Buscar</span>
+				</button>
+			</div>
+		</form>
+	</div>
+
+	<script
+		type="application/json"
+		data-filter-provincias-json
+		set:html={serializedProvincias}
+	/>
+</search>
+
+<style>
+	.vca-field {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-xs);
+		min-inline-size: 0;
+	}
+
+	.vca-label {
+		display: inline-block;
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		line-height: 1.3;
+		color: var(--color-text);
+		padding-block: 6px;
+		margin-block: -6px;
+		align-self: flex-start;
+	}
+
+	.vca-control {
+		font: inherit;
+		font-size: max(1rem, 1em);
+		line-height: 1.4;
+		inline-size: 100%;
+		min-block-size: 48px;
+		box-sizing: border-box;
+		padding-block: 0.625rem;
+		padding-inline: 0.75rem;
+		border: 1.5px solid var(--color-text-subtle);
+		border-radius: var(--radius-lg);
+		background-color: var(--color-surface);
+		color: var(--color-text);
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease;
+	}
+
+	.vca-control::placeholder {
+		color: var(--color-text-subtle);
+	}
+
+	.vca-control:hover {
+		border-color: var(--color-primary);
+	}
+
+	.vca-control:focus-visible,
+	.vca-search-submit:focus-visible {
+		outline: 3px solid var(--color-border-focus);
+		outline-offset: 2px;
+	}
+
+	.vca-control[aria-invalid='true'] {
+		border-color: var(--color-danger);
+		background-color: var(--color-danger-subtle);
+	}
+
+	.vca-filter-error:not([hidden]) {
+		display: flex;
+	}
+
+	/* Branded select styling (modern-web-guidance: branded-select-styling) with graceful native fallback */
+	.vca-select {
+		cursor: pointer;
+	}
+
+	@supports (appearance: base-select) {
+		.vca-select,
+		.vca-select::picker(select) {
+			appearance: base-select;
+		}
+
+		.vca-select {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-sm);
+		}
+
+		.vca-select::picker(select) {
+			background-color: var(--color-surface);
+			color: var(--color-text);
+			border: 1.5px solid var(--color-border-strong);
+			border-radius: var(--radius-lg);
+			padding: var(--space-xs);
+			margin-block-start: var(--space-xs);
+			box-shadow: 0 10px 25px -5px
+				color-mix(in srgb, var(--color-surface-inverse) 18%, transparent);
+		}
+
+		.vca-select::picker-icon {
+			color: var(--color-primary);
+			transition: rotate 150ms ease;
+		}
+
+		.vca-select:open::picker-icon {
+			rotate: 180deg;
+		}
+
+		.vca-select option {
+			display: flex;
+			align-items: center;
+			gap: var(--space-sm);
+			padding-block: var(--space-sm);
+			padding-inline: var(--space-md);
+			border-radius: var(--radius-md);
+			color: var(--color-text);
+			cursor: pointer;
+		}
+
+		.vca-select option:hover,
+		.vca-select option:focus-visible {
+			background-color: var(--color-primary-subtle);
+			color: var(--color-text);
+		}
+
+		.vca-select option:checked {
+			background-color: var(--color-secondary-subtle);
+			font-weight: 600;
+		}
+
+		.vca-select option::checkmark {
+			color: var(--color-secondary);
+		}
+	}
+
+	@media (pointer: coarse) {
+		.vca-control,
+		.vca-search-submit {
+			min-block-size: 52px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.vca-control,
+		.vca-select::picker-icon {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	interface Veterinario {
+		id: string;
+		nombreCompleto: string;
+		matriculaProvincial: string;
+		especialidad: string;
+		modalidad: 'Presencial' | 'Virtual' | 'Presencial y Virtual' | 'Consultar';
+		detalleModalidad?: string;
+		whatsapp: string;
+		email: string;
+	}
+
+	interface LocalidadNode {
+		id: string;
+		nombre: string;
+		veterinarios: Veterinario[];
+	}
+
+	interface ProvinciaNode {
+		id: string;
+		nombre: string;
+		localidades: LocalidadNode[];
+	}
+
+	interface SearchResultItem {
+		veterinario: Veterinario;
+		ubicaciones: string[];
+	}
+
+	const normalizeText = (value: string): string =>
+		value
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.toLowerCase()
+			.trim();
+
+	const initFilter = (root: HTMLElement) => {
+		const form = root.querySelector<HTMLFormElement>('[data-vca-filter-form]');
+		const nombreInput = root.querySelector<HTMLInputElement>(
+			'[data-filter-nombre]',
+		);
+		const provinciaSelect = root.querySelector<HTMLSelectElement>(
+			'[data-filter-provincia]',
+		);
+		const especialidadInput = root.querySelector<HTMLInputElement>(
+			'[data-filter-especialidad]',
+		);
+		const errorEl = root.querySelector<HTMLElement>('[data-filter-error]');
+		const dataScript = root.querySelector<HTMLScriptElement>(
+			'[data-filter-provincias-json]',
+		);
+
+		if (
+			!form ||
+			!nombreInput ||
+			!provinciaSelect ||
+			!especialidadInput ||
+			!errorEl ||
+			!dataScript
+		) {
+			return;
+		}
+
+		let provinciasData: ProvinciaNode[] = [];
+		try {
+			provinciasData = JSON.parse(dataScript.textContent || '[]');
+		} catch {
+			provinciasData = [];
+		}
+
+		const controls: Array<HTMLInputElement | HTMLSelectElement> = [
+			nombreInput,
+			provinciaSelect,
+			especialidadInput,
+		];
+
+		const setEmptyError = (hasError: boolean) => {
+			errorEl.hidden = !hasError;
+			for (const control of controls) {
+				if (hasError) {
+					control.setAttribute('aria-invalid', 'true');
+					control.setAttribute('aria-describedby', errorEl.id);
+				} else {
+					control.removeAttribute('aria-invalid');
+					control.removeAttribute('aria-describedby');
+				}
+			}
+		};
+
+		const clearErrorOnInput = () => {
+			if (!errorEl.hidden) {
+				setEmptyError(false);
+			}
+		};
+
+		nombreInput.addEventListener('input', clearErrorOnInput);
+		provinciaSelect.addEventListener('change', clearErrorOnInput);
+		especialidadInput.addEventListener('input', clearErrorOnInput);
+
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+
+			const rawNombre = nombreInput.value.trim();
+			const rawProvinciaId = provinciaSelect.value.trim();
+			const rawEspecialidad = especialidadInput.value.trim();
+
+			if (!rawNombre && !rawProvinciaId && !rawEspecialidad) {
+				setEmptyError(true);
+				nombreInput.focus();
+				return;
+			}
+
+			setEmptyError(false);
+
+			const normNombre = normalizeText(rawNombre);
+			const normEspecialidad = normalizeText(rawEspecialidad);
+
+			const selectedProvincia = rawProvinciaId
+				? provinciasData.find((p) => p.id === rawProvinciaId)
+				: undefined;
+
+			const matchedByVetId = new Map<string, SearchResultItem>();
+
+			for (const prov of provinciasData) {
+				if (rawProvinciaId && prov.id !== rawProvinciaId) continue;
+
+				for (const loc of prov.localidades) {
+					const ubicacionLabel =
+						loc.nombre.toLowerCase() === prov.nombre.toLowerCase()
+							? prov.nombre
+							: `${loc.nombre}, ${prov.nombre}`;
+
+					for (const vet of loc.veterinarios) {
+						if (normNombre) {
+							const fullName = normalizeText(`M.V. ${vet.nombreCompleto}`);
+							if (!fullName.includes(normNombre)) continue;
+						}
+
+						if (normEspecialidad) {
+							const specialty = normalizeText(vet.especialidad);
+							if (!specialty.includes(normEspecialidad)) continue;
+						}
+
+						const existing = matchedByVetId.get(vet.id);
+						if (existing) {
+							if (!existing.ubicaciones.includes(ubicacionLabel)) {
+								existing.ubicaciones.push(ubicacionLabel);
+							}
+						} else {
+							matchedByVetId.set(vet.id, {
+								veterinario: vet,
+								ubicaciones: [ubicacionLabel],
+							});
+						}
+					}
+				}
+			}
+
+			const resultados = Array.from(matchedByVetId.values()).sort((a, b) =>
+				a.veterinario.nombreCompleto.localeCompare(
+					b.veterinario.nombreCompleto,
+					'es-AR',
+				),
+			);
+
+			document.dispatchEvent(
+				new CustomEvent('vca:search-results', {
+					bubbles: true,
+					detail: {
+						filtros: {
+							nombre: rawNombre,
+							provinciaNombre: selectedProvincia?.nombre ?? '',
+							especialidad: rawEspecialidad,
+						},
+						resultados,
+					},
+				}),
+			);
+		});
+	};
+
+	for (const filterRoot of document.querySelectorAll<HTMLElement>(
+		'[data-vca-filter]',
+	)) {
+		initFilter(filterRoot);
+	}
+</script>

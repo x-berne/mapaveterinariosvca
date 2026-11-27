@@ -99,6 +99,20 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 		localidad: LocalidadNode;
 	}
 
+	interface SearchResultItem {
+		veterinario: Veterinario;
+		ubicaciones: string[];
+	}
+
+	interface SearchResultsDetail {
+		filtros: {
+			nombre: string;
+			provinciaNombre: string;
+			especialidad: string;
+		};
+		resultados: SearchResultItem[];
+	}
+
 	const dialog = document.getElementById(
 		'locality-dialog',
 	) as HTMLDialogElement | null;
@@ -116,6 +130,13 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 		const formatVetCount = (count: number): string =>
 			count === 1 ? '1 veterinario disponible' : `${count} veterinarios disponibles`;
 
+		const formatSearchCount = (count: number): string => {
+			if (count === 0) return 'Sin coincidencias';
+			return count === 1
+				? '1 veterinario encontrado'
+				: `${count} veterinarios encontrados`;
+		};
+
 		const createDetailRow = (label: string, value: string): HTMLDivElement => {
 			const row = document.createElement('div');
 			row.className = 'flex flex-col gap-xs sm:flex-row sm:items-baseline sm:gap-sm';
@@ -132,7 +153,7 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			return row;
 		};
 
-		const createVetCard = (vet: Veterinario): HTMLElement => {
+		const createVetCard = (vet: Veterinario, ubicacion?: string): HTMLElement => {
 			const card = document.createElement('article');
 			card.className =
 				'rounded-lg border border-border bg-surface p-md shadow-xs';
@@ -154,15 +175,18 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			header.append(name, mp);
 			card.append(header);
 
-			// Structured details: Especialidad & Modalidad
+			// Structured details: Localidad (when searching), Especialidad & Modalidad
 			const modalidadText = [vet.modalidad, vet.detalleModalidad]
 				.map((part) => part?.trim())
 				.filter(Boolean)
 				.join(' · ');
 
-			if (vet.especialidad || modalidadText) {
+			if (ubicacion || vet.especialidad || modalidadText) {
 				const dl = document.createElement('dl');
 				dl.className = 'mt-md flex flex-col gap-sm';
+				if (ubicacion) {
+					dl.append(createDetailRow('Localidad', ubicacion));
+				}
 				if (vet.especialidad) {
 					dl.append(createDetailRow('Especialidad', vet.especialidad));
 				}
@@ -236,10 +260,74 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			}
 		};
 
+		const openSearchResultsDialog = ({
+			filtros,
+			resultados,
+		}: SearchResultsDetail) => {
+			const activeCriteria: string[] = [];
+			if (filtros.nombre) activeCriteria.push(`Nombre: ${filtros.nombre}`);
+			if (filtros.provinciaNombre) {
+				activeCriteria.push(`Provincia: ${filtros.provinciaNombre}`);
+			}
+			if (filtros.especialidad) {
+				activeCriteria.push(`Especialidad: ${filtros.especialidad}`);
+			}
+
+			if (provinceEl) {
+				provinceEl.textContent =
+					activeCriteria.join(' · ') || 'Búsqueda en toda Argentina';
+			}
+			if (localityEl) localityEl.textContent = 'Resultados de búsqueda';
+			if (countEl) countEl.textContent = formatSearchCount(resultados.length);
+
+			if (listEl) {
+				if (resultados.length === 0) {
+					const empty = document.createElement('div');
+					empty.className =
+						'rounded-lg border border-border bg-surface p-lg text-center';
+
+					const title = document.createElement('p');
+					title.className = 'font-display text-xl font-semibold text-text';
+					title.textContent = 'No se encontraron profesionales';
+
+					const desc = document.createElement('p');
+					desc.className = 'mt-xs font-sans text-sm text-text-muted';
+					desc.textContent =
+						'Probá buscando con otro nombre, otra especialidad o cambiando la provincia.';
+
+					empty.append(title, desc);
+					listEl.replaceChildren(empty);
+				} else {
+					const container = document.createElement('div');
+					container.className = 'flex flex-col gap-md';
+
+					for (const item of resultados) {
+						container.append(
+							createVetCard(item.veterinario, item.ubicaciones.join(' · ')),
+						);
+					}
+
+					listEl.replaceChildren(container);
+				}
+
+				listEl.scrollTop = 0;
+			}
+
+			if (!dialog.open) {
+				dialog.showModal();
+			}
+		};
+
 		document.addEventListener('vca:select-locality', (event) => {
 			const detail = (event as CustomEvent<SelectLocalityDetail>).detail;
 			if (!detail?.localidad || !detail?.provincia) return;
 			openLocalityDialog(detail);
+		});
+
+		document.addEventListener('vca:search-results', (event) => {
+			const detail = (event as CustomEvent<SearchResultsDetail>).detail;
+			if (!detail?.resultados || !detail?.filtros) return;
+			openSearchResultsDialog(detail);
 		});
 
 		// Reset returnValue on close to avoid stale values across openings
