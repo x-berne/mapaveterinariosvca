@@ -85,13 +85,12 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 
 		<div class="vca-filter-panel border-t border-border p-md sm:px-lg sm:pb-lg">
 			<p class="font-sans text-sm text-text-muted">
-				Ingresá algún dato para buscar: completá uno o más campos.
+				Buscá veterinarios por provincia o especialidad
 			</p>
 
 			<form
 				action="#vca-filtro-title"
 				method="get"
-				novalidate
 				aria-labelledby="vca-filtro-title"
 				class="mt-md flex flex-col gap-md"
 				data-vca-filter-form
@@ -153,35 +152,6 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 							{specialtySuggestions.map((esp) => <option value={esp} />)}
 						</datalist>
 					</div>
-				</div>
-
-				<div
-					id="vca-filtro-error"
-					role="alert"
-					aria-live="assertive"
-					class="vca-filter-error items-start gap-sm rounded-lg border border-danger bg-danger-subtle px-md py-sm font-sans text-sm font-medium text-danger-text"
-					data-filter-error
-					hidden
-				>
-					<svg
-						aria-hidden="true"
-						focusable="false"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2.25"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						class="mt-0.5 h-5 w-5 shrink-0 text-danger"
-					>
-						<circle cx="12" cy="12" r="10"></circle>
-						<path d="M12 8v4"></path>
-						<path d="M12 16h.01"></path>
-					</svg>
-					<span>
-						Debés ingresar al menos un dato (nombre, provincia o especialidad)
-						para realizar la búsqueda.
-					</span>
 				</div>
 
 				<div class="flex justify-end">
@@ -413,15 +383,6 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 		outline-offset: 2px;
 	}
 
-	.vca-control[aria-invalid='true'] {
-		border-color: var(--color-danger);
-		background-color: var(--color-danger-subtle);
-	}
-
-	.vca-filter-error:not([hidden]) {
-		display: flex;
-	}
-
 	/* Branded select styling (modern-web-guidance: branded-select-styling) with graceful native fallback */
 	.vca-select {
 		cursor: pointer;
@@ -552,7 +513,6 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 		const especialidadInput = root.querySelector<HTMLInputElement>(
 			'[data-filter-especialidad]',
 		);
-		const errorEl = root.querySelector<HTMLElement>('[data-filter-error]');
 		const dataScript = root.querySelector<HTMLScriptElement>(
 			'[data-filter-provincias-json]',
 		);
@@ -562,7 +522,6 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 			!nombreInput ||
 			!provinciaSelect ||
 			!especialidadInput ||
-			!errorEl ||
 			!dataScript
 		) {
 			return;
@@ -575,49 +534,12 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 			provinciasData = [];
 		}
 
-		const controls: Array<HTMLInputElement | HTMLSelectElement> = [
-			nombreInput,
-			provinciaSelect,
-			especialidadInput,
-		];
-
-		const setEmptyError = (hasError: boolean) => {
-			errorEl.hidden = !hasError;
-			for (const control of controls) {
-				if (hasError) {
-					control.setAttribute('aria-invalid', 'true');
-					control.setAttribute('aria-describedby', errorEl.id);
-				} else {
-					control.removeAttribute('aria-invalid');
-					control.removeAttribute('aria-describedby');
-				}
-			}
-		};
-
-		const clearErrorOnInput = () => {
-			if (!errorEl.hidden) {
-				setEmptyError(false);
-			}
-		};
-
-		nombreInput.addEventListener('input', clearErrorOnInput);
-		provinciaSelect.addEventListener('change', clearErrorOnInput);
-		especialidadInput.addEventListener('input', clearErrorOnInput);
-
 		form.addEventListener('submit', (event) => {
 			event.preventDefault();
 
 			const rawNombre = nombreInput.value.trim();
 			const rawProvinciaId = provinciaSelect.value.trim();
 			const rawEspecialidad = especialidadInput.value.trim();
-
-			if (!rawNombre && !rawProvinciaId && !rawEspecialidad) {
-				setEmptyError(true);
-				nombreInput.focus();
-				return;
-			}
-
-			setEmptyError(false);
 
 			const normNombre = normalizeText(rawNombre);
 			const normEspecialidad = normalizeText(rawEspecialidad);
