@@ -25,7 +25,7 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 				data-dialog-locality
 			>
 			</h1>
-			<p class="mt-xs font-mono text-xs text-text-subtle" data-dialog-count></p>
+			<p class="mt-xs font-sans text-xs text-text-subtle" data-dialog-count></p>
 		</div>
 
 		<form method="dialog" class="shrink-0">
@@ -132,10 +132,7 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			return row;
 		};
 
-		const createVetCard = (
-			vet: Veterinario,
-			localidadNombre: string,
-		): HTMLElement => {
+		const createVetCard = (vet: Veterinario): HTMLElement => {
 			const card = document.createElement('article');
 			card.className =
 				'rounded-lg border border-border bg-surface p-md shadow-xs';
@@ -155,34 +152,25 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			mp.textContent = vet.matriculaProvincial;
 
 			header.append(name, mp);
+			card.append(header);
 
-			// Modalidad badge (+ detalle opcional)
-			const badgeWrap = document.createElement('div');
-			badgeWrap.className = 'mt-sm flex flex-wrap items-center gap-xs';
+			// Structured details: Especialidad & Modalidad
+			const modalidadText = [vet.modalidad, vet.detalleModalidad]
+				.map((part) => part?.trim())
+				.filter(Boolean)
+				.join(' · ');
 
-			const modBadge = document.createElement('span');
-			modBadge.className =
-				'inline-flex items-center rounded-full bg-secondary-subtle px-sm py-xs text-xs font-semibold text-success-text';
-			modBadge.textContent = vet.modalidad;
-			badgeWrap.append(modBadge);
-
-			if (vet.detalleModalidad) {
-				const detailBadge = document.createElement('span');
-				detailBadge.className =
-					'inline-flex items-center rounded-full bg-surface-muted px-sm py-xs text-xs font-medium text-text-muted';
-				detailBadge.textContent = vet.detalleModalidad;
-				badgeWrap.append(detailBadge);
+			if (vet.especialidad || modalidadText) {
+				const dl = document.createElement('dl');
+				dl.className = 'mt-md flex flex-col gap-sm';
+				if (vet.especialidad) {
+					dl.append(createDetailRow('Especialidad', vet.especialidad));
+				}
+				if (modalidadText) {
+					dl.append(createDetailRow('Modalidad', modalidadText));
+				}
+				card.append(dl);
 			}
-
-			// Structured details: Especialidad & Localidad
-			const dl = document.createElement('dl');
-			dl.className = 'mt-md flex flex-col gap-sm';
-			if (vet.especialidad) {
-				dl.append(createDetailRow('Especialidad', vet.especialidad));
-			}
-			dl.append(createDetailRow('Localidad', localidadNombre));
-
-			card.append(header, badgeWrap, dl);
 
 			// Contact actions: WhatsApp & Mail
 			const digits = vet.whatsapp.replace(/\D/g, '');
@@ -236,7 +224,7 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 				container.className = 'flex flex-col gap-md';
 
 				for (const vet of localidad.veterinarios) {
-					container.append(createVetCard(vet, localidad.nombre));
+					container.append(createVetCard(vet));
 				}
 
 				listEl.replaceChildren(container);
