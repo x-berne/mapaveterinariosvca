@@ -266,7 +266,7 @@ const serializedProvincias = JSON.stringify(
 	<div class="visually-hidden" aria-live="polite" data-map-live-region></div>
 
 	<div
-		class="vca-map-card relative rounded-xl border border-border bg-surface p-sm shadow-xs sm:p-md"
+		class="vca-map-card relative rounded-xl border border-border-strong/70 bg-surface p-sm sm:p-md"
 	>
 		<!-- Province view header bar (Nivel 2) -->
 		<div
@@ -310,7 +310,7 @@ const serializedProvincias = JSON.stringify(
 
 		<!-- Vertical interactive viewport stage for Argentina SVG -->
 		<div
-			class="vca-map-stage relative h-[clamp(520px,80dvh,800px)] w-full overflow-hidden rounded-lg bg-bg"
+			class="vca-map-stage relative h-[clamp(520px,80dvh,800px)] w-full overflow-hidden rounded-lg border border-border bg-bg"
 			data-map-stage
 		>
 			<!-- Argentina Interactive SVG Map (cropped to Argentina vertical bounds) -->
@@ -417,7 +417,7 @@ const serializedProvincias = JSON.stringify(
 
 			<!-- Floating zoom controls (Nivel 1 & Nivel 2) -->
 			<div
-				class="vca-zoom-controls absolute right-sm bottom-sm z-10 flex flex-col rounded-lg border border-border-strong bg-surface/95 shadow-sm backdrop-blur-xs"
+				class="vca-zoom-controls absolute right-sm bottom-sm z-10 flex flex-col rounded-lg border border-border-strong bg-surface/95 backdrop-blur-xs"
 				role="group"
 				aria-label="Controles de zoom del mapa"
 				data-zoom-controls
@@ -483,24 +483,51 @@ const serializedProvincias = JSON.stringify(
 
 	.vca-map-card {
 		container: vca-map-card / inline-size;
+		background-image: linear-gradient(
+			to bottom var(--in-oklab),
+			var(--color-surface) 0%,
+			color-mix(in oklab, var(--color-surface) 92%, var(--color-bg)) 100%
+		);
+		box-shadow: var(--shadow-surface-lg);
 	}
 
 	.vca-map-stage {
-		/* Subtle cartographic dot grid using design system border token */
-		background-image: radial-gradient(
-			circle,
-			color-mix(in srgb, var(--color-border-strong) 55%, transparent) 1px,
-			transparent 1px
-		);
-		background-size: 18px 18px;
+		/* Recessed cartographic stage: dot grid + soft spotlight vignette + inner shadow */
+		background-image:
+			radial-gradient(
+				circle,
+				color-mix(in oklab, var(--color-border-strong) 55%, transparent) 1px,
+				transparent 1px
+			),
+			radial-gradient(
+				ellipse 78% 68% at 50% 44% var(--in-oklab),
+				color-mix(in oklab, var(--color-surface) 88%, var(--color-bg)) 0%,
+				var(--color-bg) 60%,
+				color-mix(in oklab, var(--color-primary-subtle) 22%, var(--color-bg-subtle))
+					100%
+			);
+		background-size:
+			18px 18px,
+			100% 100%;
+		box-shadow: var(--shadow-stage-inset);
 		/* Allow native vertical page scrolling at 1x while enabling pinch-to-zoom */
 		touch-action: pan-y;
 	}
 
 	.vca-map-svg [data-layer-provinces] {
-		filter: drop-shadow(
-			0 6px 10px color-mix(in srgb, var(--color-surface-inverse) 14%, transparent)
-		);
+		filter:
+			drop-shadow(
+				0 2px 3px
+					color-mix(in oklab, var(--color-surface-inverse) 10%, transparent)
+			)
+			drop-shadow(
+				0 10px 16px
+					color-mix(in oklab, var(--color-surface-inverse) 14%, transparent)
+			);
+	}
+
+	.vca-zoom-controls {
+		box-shadow: var(--shadow-surface-sm);
 	}
 
 	.vca-map-stage.is-zoomed {

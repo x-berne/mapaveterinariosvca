@@ -203,8 +203,10 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 		padding-inline-start: env(safe-area-inset-left, 0px);
 		padding-inline-end: env(safe-area-inset-right, 0px);
 		padding-block-end: env(safe-area-inset-bottom, 0px);
-		box-shadow: 0 -6px 20px -4px
-			color-mix(in srgb, var(--color-surface-inverse) 14%, transparent);
+		box-shadow:
+			0 -1px 2px color-mix(in oklab, var(--color-surface-inverse) 8%, transparent),
+			0 -8px 24px -6px
+				color-mix(in oklab, var(--color-surface-inverse) 16%, transparent);
 		transition: border-color 150ms ease;
 	}
 
@@ -302,8 +304,7 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 			border-radius: var(--radius-xl);
 			border-width: var(--border-width-thin);
 			padding: 0;
-			box-shadow: 0 1px 2px 0
-				color-mix(in srgb, var(--color-surface-inverse) 6%, transparent);
+			box-shadow: var(--shadow-surface-sm);
 		}
 
 		.vca-filter-summary {

@@ -106,8 +106,33 @@
   --border-width-thin: 1px;
   --border-width-thick: 2px;
 
+  /* Progressive enhancement for gradient color interpolation space (modern-web-guidance: visual-effects) */
+  --in-oklab: ;
+
+  /* Layered Elevation Shadows (tinted with surface-inverse in oklab) */
+  --shadow-header:
+    0 1px 2px color-mix(in oklab, var(--color-purple-900) 18%, transparent),
+    0 6px 18px -4px color-mix(in oklab, var(--color-purple-900) 20%, transparent);
+  --shadow-surface-sm:
+    0 1px 2px color-mix(in oklab, var(--color-purple-900) 7%, transparent),
+    0 6px 16px -6px color-mix(in oklab, var(--color-purple-900) 10%, transparent);
+  --shadow-surface-lg:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 90%, transparent),
+    0 1px 2px color-mix(in oklab, var(--color-purple-900) 6%, transparent),
+    0 10px 24px -8px color-mix(in oklab, var(--color-purple-900) 12%, transparent),
+    0 24px 48px -16px color-mix(in oklab, var(--color-purple-900) 14%, transparent);
+  --shadow-stage-inset:
+    inset 0 2px 8px color-mix(in oklab, var(--color-purple-900) 7%, transparent),
+    inset 0 1px 2px color-mix(in oklab, var(--color-purple-900) 6%, transparent);
+
   /* Clearance reserved for the mobile bottom-docked search bar (< 40rem) */
   --mobile-filter-bar-clearance: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 /* ==========================================================================
@@ -229,6 +254,9 @@
   }
 
   body {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: var(--leading-relaxed);
@@ -297,6 +325,77 @@
       scroll-padding-bottom: var(--mobile-filter-bar-clearance);
     }
   }
+}
+
+/* Main title vertical gradient: 75% lighter purple (top) to 25% dark purple (bottom) */
+.vca-hero-title {
+  color: var(--color-primary-dark);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .vca-hero-title {
+    background-image: linear-gradient(
+      to bottom var(--in-oklab),
+      var(--color-purple-400) 0%,
+      75%,
+      var(--color-primary-dark) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .vca-hero-title::selection {
+    background-color: var(--color-primary);
+    -webkit-text-fill-color: var(--color-primary-foreground);
+    color: var(--color-primary-foreground);
+  }
+}
+
+@media (forced-colors: active) {
+  .vca-hero-title {
+    background-image: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
+}
+
+/* Header elevation over main canvas */
+.vca-header {
+  position: relative;
+  z-index: 10;
+  border-block-end: 1px solid color-mix(in oklab, var(--color-primary-light) 22%, transparent);
+  box-shadow: var(--shadow-header);
+}
+
+/* Main container subtle light-toned gradient depth */
+.vca-main {
+  flex: 1 0 auto;
+  overflow-x: clip;
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(
+      ellipse 80% 44% at 50% 0% var(--in-oklab),
+      var(--color-surface) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 68% 52% at 18% 22% var(--in-oklab),
+      color-mix(in oklab, var(--color-primary-subtle) 32%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 58% 48% at 84% 80% var(--in-oklab),
+      color-mix(in oklab, var(--color-secondary-subtle) 28%, transparent) 0%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg var(--in-oklab),
+      var(--color-bg) 0%,
+      var(--color-bg-subtle) 58%,
+      color-mix(in oklab, var(--color-border) 55%, var(--color-bg-subtle)) 100%
+    );
 }
 
 /* Reserve bottom scroll clearance on mobile above the fixed search bar (< 40rem) */
