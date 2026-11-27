@@ -1,7 +1,7 @@
 ---
 // Nivel 3: Modal nativo de localidad (<dialog closedby="any">)
 // Escucha el evento 'vca:select-locality' emitido por MapaArgentina.astro
-const dialogAttrs = { closedby: 'any' } as Record<string, string>;
+const dialogAttrs = { closedby: "any" } as Record<string, string>;
 ---
 
 <dialog
@@ -10,22 +10,21 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 	class="vca-locality-dialog m-auto w-[min(calc(100%-2rem),36rem)] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-xl border border-border bg-surface p-0 text-text shadow-lg"
 	{...dialogAttrs}
 >
-	<header
-		class="flex items-start justify-between gap-md border-b border-border bg-surface px-lg py-md"
-	>
+	<header class="flex items-start justify-between gap-md border-b border-border bg-surface px-lg py-md">
 		<div class="min-w-0">
 			<p
 				class="font-sans text-xs font-semibold tracking-wide text-text-muted uppercase"
 				data-dialog-province
-			>
-			</p>
+			></p>
 			<h1
 				id="locality-dialog-title"
 				class="font-display text-3xl font-semibold text-primary"
 				data-dialog-locality
-			>
-			</h1>
-			<p class="mt-xs font-sans text-xs text-text-subtle" data-dialog-count></p>
+			></h1>
+			<p
+				class="mt-xs font-sans text-xs text-text-subtle"
+				data-dialog-count
+			></p>
 		</div>
 
 		<form method="dialog" class="shrink-0">
@@ -36,7 +35,9 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 				aria-label="Cerrar ventana"
 				class="vca-dialog-close inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-surface px-sm text-text hover:bg-bg-subtle active:bg-surface-muted"
 			>
-				<span aria-hidden="true" class="text-lg leading-none">✕</span>
+				<span aria-hidden="true" class="text-lg leading-none">
+					✕
+				</span>
 			</button>
 		</form>
 	</header>
@@ -44,8 +45,176 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 	<div
 		class="vca-dialog-body flex-1 overflow-y-auto bg-bg px-lg py-md"
 		data-dialog-list
-	>
-	</div>
+	></div>
+
+	<!-- Inline SVG symbol sprite for modal icons (namespaced IDs, referenced via <use>) -->
+	<svg class="visually-hidden" aria-hidden="true" focusable="false">
+		<defs>
+			<symbol id="vca-icon-whatsapp" viewBox="0 0 24 24">
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+				></path>
+			</symbol>
+			<symbol id="vca-icon-mail" viewBox="0 0 24 24">
+				<rect
+					x="2"
+					y="4"
+					width="20"
+					height="16"
+					rx="2"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				></rect>
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
+				></path>
+			</symbol>
+			<symbol id="vca-icon-copy" viewBox="0 0 24 24">
+				<rect
+					x="9"
+					y="9"
+					width="13"
+					height="13"
+					rx="2"
+					ry="2"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				></rect>
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+				></path>
+			</symbol>
+			<symbol id="vca-icon-check" viewBox="0 0 24 24">
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.5"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M20 6 9 17l-5-5"
+				></path>
+			</symbol>
+			<symbol id="vca-icon-map-pin" viewBox="0 0 24 24">
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"
+				></path>
+				<circle
+					cx="12"
+					cy="10"
+					r="3"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+				></circle>
+			</symbol>
+			<symbol id="vca-icon-stethoscope" viewBox="0 0 24 24">
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"
+				></path>
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"
+				></path>
+				<circle
+					cx="20"
+					cy="10"
+					r="2"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+				></circle>
+			</symbol>
+			<symbol id="vca-icon-video" viewBox="0 0 24 24">
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"
+				></path>
+				<rect
+					x="2"
+					y="6"
+					width="14"
+					height="12"
+					rx="2"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+				></rect>
+			</symbol>
+			<symbol id="vca-icon-clinic" viewBox="0 0 24 24">
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M3 21h18"
+				></path>
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M5 21V7l8-4v18"
+				></path>
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M19 21V11l-6-4"
+				></path>
+				<path
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"
+				></path>
+			</symbol>
+		</defs>
+	</svg>
 </dialog>
 
 <style>
@@ -65,9 +234,81 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 	}
 
 	.vca-dialog-close:focus-visible,
-	.vca-locality-dialog :global(a:focus-visible) {
+	.vca-locality-dialog :global(a:focus-visible),
+	.vca-locality-dialog :global(button:focus-visible) {
 		outline: 3px solid var(--color-border-focus);
 		outline-offset: 2px;
+	}
+
+	.vca-locality-dialog :global(.vca-copy-btn) {
+		transition:
+			background-color 150ms ease,
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+
+	.vca-locality-dialog :global(.vca-copy-btn .vca-copy-icon-done) {
+		display: none;
+	}
+
+	.vca-locality-dialog :global(.vca-copy-btn[data-copied]) {
+		border-color: var(--color-secondary);
+		background-color: var(--color-secondary-subtle);
+		color: var(--color-success-text);
+	}
+
+	.vca-locality-dialog
+		:global(.vca-copy-btn[data-copied] .vca-copy-icon-default) {
+		display: none;
+	}
+
+	.vca-locality-dialog
+		:global(.vca-copy-btn[data-copied] .vca-copy-icon-done) {
+		display: block;
+	}
+
+	.vca-locality-dialog :global(.vca-copy-btn[data-failed]) {
+		border-color: var(--color-danger);
+		background-color: var(--color-danger-subtle);
+		color: var(--color-danger-text);
+	}
+
+	/* Status live-region bubble kept in accessibility tree using opacity (never display:none) */
+	.vca-locality-dialog :global(.vca-copy-tip) {
+		position: absolute;
+		inset-block-end: calc(100% + 6px);
+		inset-inline-end: 0;
+		z-index: 10;
+		white-space: nowrap;
+		border-radius: var(--radius-md);
+		background-color: var(--color-surface-inverse);
+		color: var(--color-text-inverse);
+		padding-block: 0.25rem;
+		padding-inline: 0.5rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		opacity: 0;
+		transform: translateY(4px);
+		transition:
+			opacity 150ms ease,
+			transform 150ms ease;
+	}
+
+	.vca-locality-dialog :global(.vca-copy-tip:not(:empty)) {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.vca-locality-dialog :global(.vca-copy-btn) {
+			transition: none;
+		}
+
+		.vca-locality-dialog :global(.vca-copy-tip) {
+			transform: none;
+			transition: opacity 150ms ease;
+		}
 	}
 </style>
 
@@ -77,10 +318,12 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 		nombreCompleto: string;
 		matriculaProvincial: string;
 		especialidad: string;
-		modalidad: 'Presencial' | 'Virtual' | 'Presencial y Virtual' | 'Consultar';
+		modalidad:
+			"Presencial" | "Virtual" | "Presencial y Virtual" | "Consultar";
 		detalleModalidad?: string;
 		whatsapp: string;
 		email: string;
+		foto?: string;
 	}
 
 	interface LocalidadNode {
@@ -119,117 +362,389 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 	}
 
 	const dialog = document.getElementById(
-		'locality-dialog',
+		"locality-dialog",
 	) as HTMLDialogElement | null;
 
 	if (dialog) {
 		const provinceEl = dialog.querySelector<HTMLElement>(
-			'[data-dialog-province]',
+			"[data-dialog-province]",
 		);
 		const localityEl = dialog.querySelector<HTMLElement>(
-			'[data-dialog-locality]',
+			"[data-dialog-locality]",
 		);
-		const countEl = dialog.querySelector<HTMLElement>('[data-dialog-count]');
-		const listEl = dialog.querySelector<HTMLElement>('[data-dialog-list]');
+		const countEl = dialog.querySelector<HTMLElement>(
+			"[data-dialog-count]",
+		);
+		const listEl = dialog.querySelector<HTMLElement>("[data-dialog-list]");
 
 		const formatVetCount = (count: number): string =>
-			count === 1 ? '1 veterinario disponible' : `${count} veterinarios disponibles`;
+			count === 1
+				? "1 veterinario disponible"
+				: `${count} veterinarios disponibles`;
 
 		const formatSearchCount = (count: number): string => {
-			if (count === 0) return 'Sin coincidencias';
+			if (count === 0) return "Sin coincidencias";
 			return count === 1
-				? '1 veterinario encontrado'
+				? "1 veterinario encontrado"
 				: `${count} veterinarios encontrados`;
 		};
 
-		const createDetailRow = (label: string, value: string): HTMLDivElement => {
-			const row = document.createElement('div');
-			row.className = 'flex flex-col gap-xs sm:flex-row sm:items-baseline sm:gap-sm';
+		const SVG_NS = "http://www.w3.org/2000/svg";
+		let emailTargetSeq = 0;
 
-			const dt = document.createElement('dt');
-			dt.className = 'shrink-0 text-xs font-semibold text-text-muted uppercase';
-			dt.textContent = label;
+		const createIcon = (
+			symbolId: string,
+			className = "h-4 w-4",
+		): SVGSVGElement => {
+			const svg = document.createElementNS(SVG_NS, "svg");
+			svg.setAttribute("aria-hidden", "true");
+			svg.setAttribute("focusable", "false");
+			svg.setAttribute("class", `${className} shrink-0`);
+			const use = document.createElementNS(SVG_NS, "use");
+			use.setAttribute("href", `#${symbolId}`);
+			svg.append(use);
+			return svg;
+		};
 
-			const dd = document.createElement('dd');
-			dd.className = 'text-sm text-text';
+		const getInitials = (nombreCompleto: string): string => {
+			const parts = nombreCompleto.trim().split(/\s+/).filter(Boolean);
+			if (parts.length === 0) return "MV";
+			if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+			return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+		};
+
+		const createVetAvatar = (vet: Veterinario): HTMLDivElement => {
+			const avatar = document.createElement("div");
+			avatar.setAttribute("aria-hidden", "true");
+			avatar.className =
+				"flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-primary-subtle font-display text-base font-semibold tracking-wide text-primary select-none";
+
+			const renderInitials = () => {
+				const initials = document.createElement("span");
+				initials.textContent = getInitials(vet.nombreCompleto);
+				avatar.replaceChildren(initials);
+			};
+
+			const photoUrl = vet.foto?.trim();
+			if (photoUrl) {
+				const img = document.createElement("img");
+				img.src = photoUrl;
+				img.alt = "";
+				img.loading = "lazy";
+				img.decoding = "async";
+				img.className = "h-full w-full object-cover";
+				img.addEventListener("error", renderInitials, { once: true });
+				avatar.append(img);
+			} else {
+				renderInitials();
+			}
+
+			return avatar;
+		};
+
+		const copyTimers = new WeakMap<HTMLButtonElement, number>();
+		let lastCopyMessage = "";
+
+		const legacyCopy = (text: string): boolean => {
+			const previousFocus = document.activeElement as HTMLElement | null;
+			const field = Object.assign(document.createElement("textarea"), {
+				value: text,
+			});
+			field.setAttribute("readonly", "");
+			field.style.cssText =
+				"position:fixed;inset-block-start:0;opacity:0";
+			document.body.append(field);
+			field.select();
+			try {
+				return document.execCommand("copy");
+			} finally {
+				field.remove();
+				previousFocus?.focus({ preventScroll: true });
+			}
+		};
+
+		const reportCopy = (button: HTMLButtonElement, ok: boolean) => {
+			const tip = button.nextElementSibling as HTMLElement | null;
+			const prevTimer = copyTimers.get(button);
+			if (prevTimer !== undefined) {
+				window.clearTimeout(prevTimer);
+			}
+
+			button.removeAttribute("data-copied");
+			button.removeAttribute("data-failed");
+
+			let message = ok ? "Copiado" : "No se pudo copiar";
+			if (message === lastCopyMessage) {
+				message += "\u00A0";
+			}
+			lastCopyMessage = message;
+
+			if (tip) tip.textContent = "";
+			void button.offsetWidth;
+			button.setAttribute(ok ? "data-copied" : "data-failed", "");
+			if (tip) {
+				requestAnimationFrame(() => {
+					tip.textContent = message;
+				});
+			}
+
+			copyTimers.set(
+				button,
+				window.setTimeout(() => {
+					button.removeAttribute("data-copied");
+					button.removeAttribute("data-failed");
+					if (tip) tip.textContent = "";
+				}, 2000),
+			);
+		};
+
+		const copyEmailFromTarget = async (
+			button: HTMLButtonElement,
+			target: HTMLElement,
+		) => {
+			const text = target.textContent?.trim() ?? "";
+			if (!text) return;
+			try {
+				if (navigator.clipboard?.writeText) {
+					await navigator.clipboard.writeText(text);
+				} else if (!legacyCopy(text)) {
+					throw new Error("Copy failed");
+				}
+				reportCopy(button, true);
+			} catch {
+				if (legacyCopy(text)) {
+					reportCopy(button, true);
+				} else {
+					reportCopy(button, false);
+				}
+			}
+		};
+
+		// Invoker Commands with single-path fallback when CommandEvent is unsupported
+		if ("CommandEvent" in window) {
+			document.addEventListener(
+				"command",
+				(event) => {
+					const cmdEvent = event as Event & {
+						command?: string;
+						source?: Element | null;
+					};
+					if (
+						cmdEvent.command === "--copy-email" &&
+						cmdEvent.source instanceof HTMLButtonElement &&
+						cmdEvent.target instanceof HTMLElement
+					) {
+						void copyEmailFromTarget(
+							cmdEvent.source,
+							cmdEvent.target,
+						);
+					}
+				},
+				true,
+			);
+		} else {
+			document.addEventListener("click", (event) => {
+				if (event.defaultPrevented) return;
+				const el = event.target as Element | null;
+				const button = el?.closest<HTMLButtonElement>(
+					'button[command="--copy-email"]',
+				);
+				if (!button) return;
+				const targetId = button.getAttribute("commandfor");
+				if (!targetId) return;
+				const target = document.getElementById(targetId);
+				if (target) {
+					void copyEmailFromTarget(button, target);
+				}
+			});
+		}
+
+		const createDetailRow = (
+			label: string,
+			value: string,
+			iconId?: string,
+		): HTMLDivElement => {
+			const row = document.createElement("div");
+			row.className =
+				"flex flex-col gap-xs sm:flex-row sm:items-baseline sm:gap-sm";
+
+			const dt = document.createElement("dt");
+			dt.className =
+				"inline-flex shrink-0 items-center gap-xs text-xs font-semibold text-text-muted uppercase";
+			if (iconId) {
+				dt.append(createIcon(iconId, "h-3.5 w-3.5 text-primary"));
+			}
+			const labelSpan = document.createElement("span");
+			labelSpan.textContent = label;
+			dt.append(labelSpan);
+
+			const dd = document.createElement("dd");
+			dd.className = "text-sm text-text";
 			dd.textContent = value;
 
 			row.append(dt, dd);
 			return row;
 		};
 
-		const createVetCard = (vet: Veterinario, ubicacion?: string): HTMLElement => {
-			const card = document.createElement('article');
+		const createVetCard = (
+			vet: Veterinario,
+			ubicacion?: string,
+		): HTMLElement => {
+			const card = document.createElement("article");
 			card.className =
-				'rounded-lg border border-border bg-surface p-md shadow-xs';
+				"rounded-lg border border-border bg-surface p-md shadow-xs";
 
-			// Header: M.V. Nombre + Matrícula Provincial
-			const header = document.createElement('div');
+			// Header: Avatar (initials / future photo) + M.V. Nombre + Matrícula Provincial
+			const header = document.createElement("div");
 			header.className =
-				'flex flex-wrap items-baseline justify-between gap-sm border-b border-border pb-sm';
+				"flex flex-wrap items-center justify-between gap-sm border-b border-border pb-sm";
 
-			const name = document.createElement('h2');
-			name.className = 'font-display text-2xl font-semibold text-text';
+			const identity = document.createElement("div");
+			identity.className = "flex min-w-0 items-center gap-sm";
+
+			const avatar = createVetAvatar(vet);
+
+			const name = document.createElement("h2");
+			name.className =
+				"min-w-0 font-display text-2xl leading-tight font-semibold text-text";
 			name.textContent = `M.V. ${vet.nombreCompleto}`;
 
-			const mp = document.createElement('span');
+			identity.append(avatar, name);
+
+			const mp = document.createElement("span");
 			mp.className =
-				'rounded-md bg-primary-subtle px-sm py-xs font-mono text-xs font-semibold text-primary';
+				"shrink-0 rounded-md bg-primary-subtle px-sm py-xs font-mono text-xs font-semibold text-primary";
 			mp.textContent = vet.matriculaProvincial;
 
-			header.append(name, mp);
+			header.append(identity, mp);
 			card.append(header);
 
 			// Structured details: Localidad (when searching), Especialidad & Modalidad
 			const modalidadText = [vet.modalidad, vet.detalleModalidad]
 				.map((part) => part?.trim())
 				.filter(Boolean)
-				.join(' · ');
+				.join(" · ");
 
 			if (ubicacion || vet.especialidad || modalidadText) {
-				const dl = document.createElement('dl');
-				dl.className = 'mt-md flex flex-col gap-sm';
+				const dl = document.createElement("dl");
+				dl.className = "mt-md flex flex-col gap-sm";
 				if (ubicacion) {
-					dl.append(createDetailRow('Localidad', ubicacion));
+					dl.append(
+						createDetailRow(
+							"Localidad",
+							ubicacion,
+							"vca-icon-map-pin",
+						),
+					);
 				}
 				if (vet.especialidad) {
-					dl.append(createDetailRow('Especialidad', vet.especialidad));
+					dl.append(
+						createDetailRow(
+							"Especialidad",
+							vet.especialidad,
+							"vca-icon-stethoscope",
+						),
+					);
 				}
 				if (modalidadText) {
-					dl.append(createDetailRow('Modalidad', modalidadText));
+					const modalidadIcon = vet.modalidad.includes("Virtual")
+						? "vca-icon-video"
+						: "vca-icon-clinic";
+					dl.append(
+						createDetailRow(
+							"Modalidad",
+							modalidadText,
+							modalidadIcon,
+						),
+					);
 				}
 				card.append(dl);
 			}
 
-			// Contact actions: WhatsApp & Mail
-			const digits = vet.whatsapp.replace(/\D/g, '');
+			// Contact actions: WhatsApp, Mail & Copy Mail
+			const digits = vet.whatsapp.replace(/\D/g, "");
 			const email = vet.email.trim();
 
 			if (digits || email) {
-				const actions = document.createElement('div');
-				actions.className = 'mt-md flex flex-wrap gap-sm border-t border-border pt-md';
+				const actions = document.createElement("div");
+				actions.className =
+					"mt-md flex flex-wrap gap-sm border-t border-border pt-md";
 
 				if (digits) {
 					const waText = encodeURIComponent(
 						`Hola M.V. ${vet.nombreCompleto}, te contacto desde el mapa de Veterinarios Cannábicos Argentinos.`,
 					);
-					const waLink = document.createElement('a');
+					const waLink = document.createElement("a");
 					waLink.href = `https://wa.me/${digits}?text=${waText}`;
-					waLink.target = '_blank';
-					waLink.rel = 'noopener noreferrer';
+					waLink.target = "_blank";
+					waLink.rel = "noopener noreferrer";
 					waLink.className =
-						'inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-xs rounded-lg bg-secondary px-md py-sm text-sm font-semibold text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-active';
-					waLink.textContent = 'WhatsApp';
+						"inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-xs rounded-lg bg-secondary px-md py-sm text-sm font-semibold text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-active";
+					waLink.append(createIcon("vca-icon-whatsapp", "h-4 w-4"));
+					const waLabel = document.createElement("span");
+					waLabel.textContent = "WhatsApp";
+					waLink.append(waLabel);
 					actions.append(waLink);
 				}
 
 				if (email) {
-					const mailLink = document.createElement('a');
+					const mailGroup = document.createElement("div");
+					mailGroup.className =
+						"flex min-w-0 flex-1 items-stretch gap-xs";
+
+					const mailLink = document.createElement("a");
 					mailLink.href = `mailto:${email}`;
 					mailLink.className =
-						'inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-xs rounded-lg border border-primary bg-surface px-md py-sm text-sm font-semibold text-primary hover:bg-primary-subtle active:bg-primary-subtle';
-					mailLink.textContent = 'Mail';
-					actions.append(mailLink);
+						"inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-xs rounded-lg border border-primary bg-surface px-md py-sm text-sm font-semibold text-primary hover:bg-primary-subtle active:bg-primary-subtle";
+					mailLink.append(createIcon("vca-icon-mail", "h-4 w-4"));
+					const mailLabel = document.createElement("span");
+					mailLabel.textContent = "Mail";
+					mailLink.append(mailLabel);
+
+					const emailTargetId = `vca-vet-email-${++emailTargetSeq}`;
+					const emailSource = document.createElement("span");
+					emailSource.id = emailTargetId;
+					emailSource.className = "visually-hidden";
+					emailSource.textContent = email;
+
+					const copyWrap = document.createElement("span");
+					copyWrap.className = "relative inline-flex shrink-0";
+
+					const copyBtn = document.createElement("button");
+					copyBtn.type = "button";
+					copyBtn.setAttribute("command", "--copy-email");
+					copyBtn.setAttribute("commandfor", emailTargetId);
+					copyBtn.className =
+						"vca-copy-btn inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-xs rounded-lg border border-border-strong bg-surface px-sm py-sm text-xs font-semibold text-text hover:border-primary hover:bg-bg-subtle active:bg-surface-muted";
+
+					const copyIconDefault = createIcon(
+						"vca-icon-copy",
+						"vca-copy-icon-default h-4 w-4",
+					);
+					const copyIconDone = createIcon(
+						"vca-icon-check",
+						"vca-copy-icon-done h-4 w-4",
+					);
+					const copyText = document.createElement("span");
+					copyText.textContent = "Copiar";
+					const copySrContext = document.createElement("span");
+					copySrContext.className = "visually-hidden";
+					copySrContext.textContent = ` mail de M.V. ${vet.nombreCompleto}`;
+
+					copyBtn.append(
+						copyIconDefault,
+						copyIconDone,
+						copyText,
+						copySrContext,
+					);
+
+					const copyTip = document.createElement("span");
+					copyTip.className = "vca-copy-tip pointer-events-none";
+					copyTip.setAttribute("role", "status");
+
+					copyWrap.append(copyBtn, copyTip);
+					mailGroup.append(emailSource, mailLink, copyWrap);
+					actions.append(mailGroup);
 				}
 
 				card.append(actions);
@@ -245,12 +760,14 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			if (provinceEl) provinceEl.textContent = provincia.nombre;
 			if (localityEl) localityEl.textContent = localidad.nombre;
 			if (countEl) {
-				countEl.textContent = formatVetCount(localidad.veterinarios.length);
+				countEl.textContent = formatVetCount(
+					localidad.veterinarios.length,
+				);
 			}
 
 			if (listEl) {
-				const container = document.createElement('div');
-				container.className = 'flex flex-col gap-md';
+				const container = document.createElement("div");
+				container.className = "flex flex-col gap-md";
 
 				for (const vet of localidad.veterinarios) {
 					container.append(createVetCard(vet));
@@ -270,7 +787,8 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			resultados,
 		}: SearchResultsDetail) => {
 			const activeCriteria: string[] = [];
-			if (filtros.nombre) activeCriteria.push(`Nombre: ${filtros.nombre}`);
+			if (filtros.nombre)
+				activeCriteria.push(`Nombre: ${filtros.nombre}`);
 			if (filtros.provinciaNombre) {
 				activeCriteria.push(`Provincia: ${filtros.provinciaNombre}`);
 			}
@@ -280,35 +798,40 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 
 			if (provinceEl) {
 				provinceEl.textContent =
-					activeCriteria.join(' · ') || 'Búsqueda en toda Argentina';
+					activeCriteria.join(" · ") || "Búsqueda en toda Argentina";
 			}
-			if (localityEl) localityEl.textContent = 'Resultados de búsqueda';
-			if (countEl) countEl.textContent = formatSearchCount(resultados.length);
+			if (localityEl) localityEl.textContent = "Resultados de búsqueda";
+			if (countEl)
+				countEl.textContent = formatSearchCount(resultados.length);
 
 			if (listEl) {
 				if (resultados.length === 0) {
-					const empty = document.createElement('div');
+					const empty = document.createElement("div");
 					empty.className =
-						'rounded-lg border border-border bg-surface p-lg text-center';
+						"rounded-lg border border-border bg-surface p-lg text-center";
 
-					const title = document.createElement('p');
-					title.className = 'font-display text-xl font-semibold text-text';
-					title.textContent = 'No se encontraron profesionales';
+					const title = document.createElement("p");
+					title.className =
+						"font-display text-xl font-semibold text-text";
+					title.textContent = "No se encontraron profesionales";
 
-					const desc = document.createElement('p');
-					desc.className = 'mt-xs font-sans text-sm text-text-muted';
+					const desc = document.createElement("p");
+					desc.className = "mt-xs font-sans text-sm text-text-muted";
 					desc.textContent =
-						'Probá buscando con otro nombre, otra especialidad o cambiando la provincia.';
+						"Probá buscando con otro nombre, otra especialidad o cambiando la provincia.";
 
 					empty.append(title, desc);
 					listEl.replaceChildren(empty);
 				} else {
-					const container = document.createElement('div');
-					container.className = 'flex flex-col gap-md';
+					const container = document.createElement("div");
+					container.className = "flex flex-col gap-md";
 
 					for (const item of resultados) {
 						container.append(
-							createVetCard(item.veterinario, item.ubicaciones.join(' · ')),
+							createVetCard(
+								item.veterinario,
+								item.ubicaciones.join(" · "),
+							),
 						);
 					}
 
@@ -351,25 +874,30 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			const items = Array.from(byVetId.values()).sort((a, b) =>
 				a.veterinario.nombreCompleto.localeCompare(
 					b.veterinario.nombreCompleto,
-					'es-AR',
+					"es-AR",
 				),
 			);
 
 			if (provinceEl) provinceEl.textContent = provincia.nombre;
 			if (localityEl) {
-				localityEl.textContent = localidades.map((l) => l.nombre).join(' · ');
+				localityEl.textContent = localidades
+					.map((l) => l.nombre)
+					.join(" · ");
 			}
 			if (countEl) {
 				countEl.textContent = formatVetCount(items.length);
 			}
 
 			if (listEl) {
-				const container = document.createElement('div');
-				container.className = 'flex flex-col gap-md';
+				const container = document.createElement("div");
+				container.className = "flex flex-col gap-md";
 
 				for (const item of items) {
 					container.append(
-						createVetCard(item.veterinario, item.localidades.join(' · ')),
+						createVetCard(
+							item.veterinario,
+							item.localidades.join(" · "),
+						),
 					);
 				}
 
@@ -382,32 +910,35 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			}
 		};
 
-		document.addEventListener('vca:select-locality', (event) => {
+		document.addEventListener("vca:select-locality", (event) => {
 			const detail = (event as CustomEvent<SelectLocalityDetail>).detail;
 			if (!detail?.localidad || !detail?.provincia) return;
 			openLocalityDialog(detail);
 		});
 
-		document.addEventListener('vca:select-cluster', (event) => {
+		document.addEventListener("vca:select-cluster", (event) => {
 			const detail = (event as CustomEvent<SelectClusterDetail>).detail;
 			if (!detail?.localidades?.length || !detail?.provincia) return;
 			openClusterDialog(detail);
 		});
 
-		document.addEventListener('vca:search-results', (event) => {
+		document.addEventListener("vca:search-results", (event) => {
 			const detail = (event as CustomEvent<SearchResultsDetail>).detail;
 			if (!detail?.resultados || !detail?.filtros) return;
 			openSearchResultsDialog(detail);
 		});
 
 		// Reset returnValue on close to avoid stale values across openings
-		dialog.addEventListener('close', () => {
-			dialog.returnValue = '';
+		dialog.addEventListener("close", () => {
+			dialog.returnValue = "";
 		});
 
 		// Mandatory fallback for closedby="any" on browsers without native support (Safari/iOS)
-		if (!('closedBy' in HTMLDialogElement.prototype)) {
-			const outside = (e: PointerEvent, el: HTMLDialogElement): boolean => {
+		if (!("closedBy" in HTMLDialogElement.prototype)) {
+			const outside = (
+				e: PointerEvent,
+				el: HTMLDialogElement,
+			): boolean => {
 				const r = el.getBoundingClientRect();
 				return (
 					e.clientX < r.left ||
@@ -418,10 +949,10 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			};
 
 			let pressedOutside = false;
-			dialog.addEventListener('pointerdown', (e) => {
+			dialog.addEventListener("pointerdown", (e) => {
 				pressedOutside = outside(e, dialog);
 			});
-			dialog.addEventListener('pointerup', (e) => {
+			dialog.addEventListener("pointerup", (e) => {
 				if (pressedOutside && outside(e, dialog)) {
 					dialog.close();
 				}
