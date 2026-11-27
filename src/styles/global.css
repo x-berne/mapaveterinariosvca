@@ -115,6 +115,7 @@
   --color-primary: var(--color-purple-500);
   --color-primary-hover: var(--color-purple-600);
   --color-primary-active: var(--color-purple-700);
+  --color-primary-light: var(--color-purple-300);
   --color-primary-subtle: var(--color-purple-100);
   --color-primary-foreground: var(--color-white);
 
@@ -240,6 +241,12 @@
     font-weight: 600;
     color: var(--color-text);
     letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
   }
 
   h1 {
