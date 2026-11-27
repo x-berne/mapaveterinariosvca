@@ -118,6 +118,7 @@
   --color-primary: var(--color-purple-500);
   --color-primary-hover: var(--color-purple-600);
   --color-primary-active: var(--color-purple-700);
+  --color-primary-dark: var(--color-purple-700);
   --color-primary-light: var(--color-purple-300);
   --color-primary-subtle: var(--color-purple-100);
   --color-primary-foreground: var(--color-white);
@@ -204,6 +205,9 @@
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
   --radius-full: var(--radius-full);
+
+  /* Layout Container */
+  --container-page: 1440px;
 }
 
 /* ==========================================================================

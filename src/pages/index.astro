@@ -20,17 +20,19 @@ import veterinarios from '../data/veterinarios.json';
 		<title>Mapa listado VCA</title>
 	</head>
 	<body>
-		<header class="bg-primary-light p-md">
-			<img
-				src="/imagotipo-vca.svg"
-				alt="Veterinarios Cannábicos Argentinos"
-				width="2430"
-				height="720"
-				class="h-12 w-auto"
-			/>
+		<header class="w-full bg-primary-dark">
+			<div class="mx-auto w-full max-w-page p-md">
+				<img
+					src="/imagotipo-negative.svg"
+					alt="Veterinarios Cannábicos Argentinos"
+					width="352"
+					height="108"
+					class="block h-12 w-auto"
+				/>
+			</div>
 		</header>
-		<main class="vca-main px-md py-lg">
-			<h1 class="mb-md text-center">
+		<main class="vca-main mx-auto w-full max-w-page px-md py-lg">
+			<h1 class="mb-md text-center text-primary-dark">
 				Red de Médicos Veterinarios en Argentina
 			</h1>
 			<FiltroVeterinarios provincias={veterinarios as ProvinciaNode[]} />
