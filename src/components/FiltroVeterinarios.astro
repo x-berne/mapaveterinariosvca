@@ -42,123 +42,125 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 ---
 
 <search
-	aria-labelledby="vca-filtro-title"
+	aria-label="Buscar veterinarios"
 	class="vca-filter-root mx-auto mb-lg w-full max-w-3xl"
 	data-vca-filter
 >
-	<div
-		class="rounded-xl border border-border bg-surface p-md shadow-xs sm:p-lg"
+	<details
+		class="vca-filter-disclosure rounded-xl border border-border-strong bg-surface shadow-xs"
 	>
-		<h2
-			id="vca-filtro-title"
-			class="font-display text-2xl font-semibold text-primary"
-		>
-			Ingresá algún dato para buscar
-		</h2>
-		<p class="mt-xs font-sans text-sm text-text-muted">
-			Completá uno o más campos para encontrar profesionales en la red.
-		</p>
-
-		<form
-			action="#vca-filtro-title"
-			method="get"
-			novalidate
-			aria-labelledby="vca-filtro-title"
-			class="mt-md flex flex-col gap-md"
-			data-vca-filter-form
-		>
-			<div class="grid grid-cols-1 gap-md sm:grid-cols-3">
-				<div class="vca-field">
-					<label for="vca-filtro-nombre" class="vca-label">Nombre</label>
-					<input
-						type="search"
-						id="vca-filtro-nombre"
-						name="nombre"
-						autocomplete="off"
-						autocorrect="off"
-						autocapitalize="none"
-						spellcheck="false"
-						enterkeyhint="search"
-						placeholder="Ej: Diana, Sutera..."
-						class="vca-control"
-						data-filter-nombre
-					/>
-				</div>
-
-				<div class="vca-field">
-					<label for="vca-filtro-provincia" class="vca-label">Provincia</label>
-					<select
-						id="vca-filtro-provincia"
-						name="provincia"
-						class="vca-control vca-select"
-						data-filter-provincia
-					>
-						<option value="">Todas las provincias</option>
-						{
-							sortedProvincias.map((prov) => (
-								<option value={prov.id}>{prov.nombre}</option>
-							))
-						}
-					</select>
-				</div>
-
-				<div class="vca-field">
-					<label for="vca-filtro-especialidad" class="vca-label">
-						Especialidad
-					</label>
-					<input
-						type="search"
-						id="vca-filtro-especialidad"
-						name="especialidad"
-						list="vca-filtro-especialidades"
-						autocomplete="off"
-						autocorrect="off"
-						autocapitalize="none"
-						spellcheck="false"
-						enterkeyhint="search"
-						placeholder="Ej: felina, fitoterapia..."
-						class="vca-control"
-						data-filter-especialidad
-					/>
-					<datalist id="vca-filtro-especialidades">
-						{specialtySuggestions.map((esp) => <option value={esp} />)}
-					</datalist>
-				</div>
-			</div>
-
-			<div
-				id="vca-filtro-error"
-				role="alert"
-				aria-live="assertive"
-				class="vca-filter-error items-start gap-sm rounded-lg border border-danger bg-danger-subtle px-md py-sm font-sans text-sm font-medium text-danger-text"
-				data-filter-error
-				hidden
+		<summary class="vca-filter-summary">
+			<span
+				class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary-subtle text-success-text"
+				aria-hidden="true"
 			>
 				<svg
-					aria-hidden="true"
 					focusable="false"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
-					stroke-width="2.25"
+					stroke-width="2.5"
 					stroke-linecap="round"
 					stroke-linejoin="round"
-					class="mt-0.5 h-5 w-5 shrink-0 text-danger"
+					class="h-4 w-4"
 				>
-					<circle cx="12" cy="12" r="10"></circle>
-					<path d="M12 8v4"></path>
-					<path d="M12 16h.01"></path>
+					<circle cx="11" cy="11" r="8"></circle>
+					<path d="m21 21-4.3-4.3"></path>
 				</svg>
-				<span>
-					Debés ingresar al menos un dato (nombre, provincia o especialidad)
-					para realizar la búsqueda.
-				</span>
-			</div>
+			</span>
 
-			<div class="flex justify-end">
-				<button
-					type="submit"
-					class="vca-search-submit inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-sm rounded-lg bg-secondary px-lg py-sm font-sans text-base font-semibold text-secondary-foreground shadow-xs hover:bg-secondary-hover active:bg-secondary-active sm:w-auto"
+			<span class="min-w-0 flex-1">
+				<span
+					id="vca-filtro-title"
+					class="block font-display text-xl leading-tight font-semibold text-primary sm:text-2xl"
+				>
+					Buscar veterinarios
+				</span>
+				<span class="mt-0.5 block font-sans text-xs leading-snug text-text-muted sm:text-sm">
+					Nombre, provincia o especialidad
+				</span>
+			</span>
+		</summary>
+
+		<div class="border-t border-border p-md sm:px-lg sm:pb-lg">
+			<p class="font-sans text-sm text-text-muted">
+				Ingresá algún dato para buscar: completá uno o más campos.
+			</p>
+
+			<form
+				action="#vca-filtro-title"
+				method="get"
+				novalidate
+				aria-labelledby="vca-filtro-title"
+				class="mt-md flex flex-col gap-md"
+				data-vca-filter-form
+			>
+				<div class="grid grid-cols-1 gap-md sm:grid-cols-3">
+					<div class="vca-field">
+						<label for="vca-filtro-nombre" class="vca-label">Nombre</label>
+						<input
+							type="search"
+							id="vca-filtro-nombre"
+							name="nombre"
+							autocomplete="off"
+							autocorrect="off"
+							autocapitalize="none"
+							spellcheck="false"
+							enterkeyhint="search"
+							placeholder="Ej: Diana, Sutera..."
+							class="vca-control"
+							data-filter-nombre
+						/>
+					</div>
+
+					<div class="vca-field">
+						<label for="vca-filtro-provincia" class="vca-label">Provincia</label>
+						<select
+							id="vca-filtro-provincia"
+							name="provincia"
+							class="vca-control vca-select"
+							data-filter-provincia
+						>
+							<option value="">Todas las provincias</option>
+							{
+								sortedProvincias.map((prov) => (
+									<option value={prov.id}>{prov.nombre}</option>
+								))
+							}
+						</select>
+					</div>
+
+					<div class="vca-field">
+						<label for="vca-filtro-especialidad" class="vca-label">
+							Especialidad
+						</label>
+						<input
+							type="search"
+							id="vca-filtro-especialidad"
+							name="especialidad"
+							list="vca-filtro-especialidades"
+							autocomplete="off"
+							autocorrect="off"
+							autocapitalize="none"
+							spellcheck="false"
+							enterkeyhint="search"
+							placeholder="Ej: felina, fitoterapia..."
+							class="vca-control"
+							data-filter-especialidad
+						/>
+						<datalist id="vca-filtro-especialidades">
+							{specialtySuggestions.map((esp) => <option value={esp} />)}
+						</datalist>
+					</div>
+				</div>
+
+				<div
+					id="vca-filtro-error"
+					role="alert"
+					aria-live="assertive"
+					class="vca-filter-error items-start gap-sm rounded-lg border border-danger bg-danger-subtle px-md py-sm font-sans text-sm font-medium text-danger-text"
+					data-filter-error
+					hidden
 				>
 					<svg
 						aria-hidden="true"
@@ -166,19 +168,46 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="2.5"
+						stroke-width="2.25"
 						stroke-linecap="round"
 						stroke-linejoin="round"
-						class="h-4 w-4 shrink-0"
+						class="mt-0.5 h-5 w-5 shrink-0 text-danger"
 					>
-						<circle cx="11" cy="11" r="8"></circle>
-						<path d="m21 21-4.3-4.3"></path>
+						<circle cx="12" cy="12" r="10"></circle>
+						<path d="M12 8v4"></path>
+						<path d="M12 16h.01"></path>
 					</svg>
-					<span>Buscar</span>
-				</button>
-			</div>
-		</form>
-	</div>
+					<span>
+						Debés ingresar al menos un dato (nombre, provincia o especialidad)
+						para realizar la búsqueda.
+					</span>
+				</div>
+
+				<div class="flex justify-end">
+					<button
+						type="submit"
+						class="vca-search-submit inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-sm rounded-lg bg-secondary px-lg py-sm font-sans text-base font-semibold text-secondary-foreground shadow-xs hover:bg-secondary-hover active:bg-secondary-active sm:w-auto"
+					>
+						<svg
+							aria-hidden="true"
+							focusable="false"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							class="h-4 w-4 shrink-0"
+						>
+							<circle cx="11" cy="11" r="8"></circle>
+							<path d="m21 21-4.3-4.3"></path>
+						</svg>
+						<span>Buscar</span>
+					</button>
+				</div>
+			</form>
+		</div>
+	</details>
 
 	<script
 		type="application/json"
@@ -188,6 +217,96 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 </search>
 
 <style>
+	.vca-filter-disclosure {
+		transition: border-color 150ms ease;
+	}
+
+	.vca-filter-disclosure:hover {
+		border-color: var(--color-primary);
+	}
+
+	.vca-filter-summary {
+		list-style: none;
+		display: flex;
+		align-items: center;
+		gap: var(--space-sm);
+		min-block-size: 56px;
+		padding-block: 0.75rem;
+		padding-inline: var(--space-md);
+		border-radius: calc(var(--radius-xl) - 1px);
+		cursor: pointer;
+		color: var(--color-primary);
+		transition: background-color 150ms ease;
+	}
+
+	.vca-filter-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.vca-filter-summary:hover {
+		background-color: var(--color-bg-subtle);
+	}
+
+	.vca-filter-disclosure[open] > .vca-filter-summary {
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+	}
+
+	.vca-filter-summary::before {
+		content: '';
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
+		flex-shrink: 0;
+		background-color: currentColor;
+		forced-color-adjust: none;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+			no-repeat center / contain;
+		rotate: -90deg;
+	}
+
+	.vca-filter-summary:dir(rtl)::before {
+		rotate: 90deg;
+	}
+
+	.vca-filter-disclosure[open] > .vca-filter-summary::before {
+		rotate: 0deg;
+	}
+
+	.vca-filter-disclosure::details-content {
+		interpolate-size: allow-keywords;
+		overflow: clip;
+		contain: layout;
+	}
+
+	.vca-filter-disclosure:not([open])::details-content {
+		block-size: 0;
+	}
+
+	.vca-filter-summary:focus-visible {
+		outline: 3px solid var(--color-border-focus);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.vca-filter-summary::before {
+			transition: rotate 200ms ease;
+		}
+
+		.vca-filter-disclosure::details-content {
+			transition: block-size, content-visibility, display;
+			transition-duration: 0.3s;
+			transition-timing-function: ease-in-out;
+			transition-behavior: allow-discrete;
+		}
+	}
+
+	@media (min-width: 40rem) {
+		.vca-filter-summary {
+			padding-inline: var(--space-lg);
+			gap: var(--space-md);
+		}
+	}
+
 	.vca-field {
 		display: flex;
 		flex-direction: column;
