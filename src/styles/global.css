@@ -105,6 +105,9 @@
 
   --border-width-thin: 1px;
   --border-width-thick: 2px;
+
+  /* Clearance reserved for the mobile bottom-docked search bar (< 40rem) */
+  --mobile-filter-bar-clearance: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* ==========================================================================
@@ -282,6 +285,20 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
+  }
+
+  /* Keep focused content clear of the mobile fixed bottom search bar (modern-web-guidance: form-factor-adaptation) */
+  @media (max-width: 39.999rem) {
+    html {
+      scroll-padding-bottom: var(--mobile-filter-bar-clearance);
+    }
+  }
+}
+
+/* Reserve bottom scroll clearance on mobile above the fixed search bar (< 40rem) */
+@media (max-width: 39.999rem) {
+  .vca-main {
+    padding-block-end: var(--mobile-filter-bar-clearance);
   }
 }
 

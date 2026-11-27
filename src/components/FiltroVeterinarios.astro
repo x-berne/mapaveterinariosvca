@@ -43,11 +43,12 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 
 <search
 	aria-label="Buscar veterinarios"
-	class="vca-filter-root mx-auto mb-lg w-full max-w-3xl"
+	class="vca-filter-root w-full sm:mx-auto sm:mb-lg sm:max-w-3xl"
 	data-vca-filter
 >
 	<details
-		class="vca-filter-disclosure rounded-xl border border-border-strong bg-surface shadow-xs"
+		class="vca-filter-disclosure border border-border-strong bg-surface"
+		data-vca-filter-disclosure
 	>
 		<summary class="vca-filter-summary">
 			<span
@@ -82,7 +83,7 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 			</span>
 		</summary>
 
-		<div class="border-t border-border p-md sm:px-lg sm:pb-lg">
+		<div class="vca-filter-panel border-t border-border p-md sm:px-lg sm:pb-lg">
 			<p class="font-sans text-sm text-text-muted">
 				Ingresá algún dato para buscar: completá uno o más campos.
 			</p>
@@ -217,7 +218,23 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 </search>
 
 <style>
+	/* Mobile (< 40rem): dock search bar to bottom edge with safe-area padding */
+	.vca-filter-root {
+		position: fixed;
+		inset-inline: 0;
+		inset-block-end: 0;
+		z-index: 30;
+	}
+
 	.vca-filter-disclosure {
+		border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+		border-inline-width: 0;
+		border-block-end-width: 0;
+		padding-inline-start: env(safe-area-inset-left, 0px);
+		padding-inline-end: env(safe-area-inset-right, 0px);
+		padding-block-end: env(safe-area-inset-bottom, 0px);
+		box-shadow: 0 -6px 20px -4px
+			color-mix(in srgb, var(--color-surface-inverse) 14%, transparent);
 		transition: border-color 150ms ease;
 	}
 
@@ -233,7 +250,7 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 		min-block-size: 56px;
 		padding-block: 0.75rem;
 		padding-inline: var(--space-md);
-		border-radius: calc(var(--radius-xl) - 1px);
+		border-radius: calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px) 0 0;
 		cursor: pointer;
 		color: var(--color-primary);
 		transition: background-color 150ms ease;
@@ -261,11 +278,8 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 		forced-color-adjust: none;
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
 			no-repeat center / contain;
-		rotate: -90deg;
-	}
-
-	.vca-filter-summary:dir(rtl)::before {
-		rotate: 90deg;
+		/* Points upward on mobile when collapsed (bottom sheet expands upwards) */
+		rotate: 180deg;
 	}
 
 	.vca-filter-disclosure[open] > .vca-filter-summary::before {
@@ -282,9 +296,15 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 		block-size: 0;
 	}
 
+	.vca-filter-panel {
+		max-block-size: calc(100dvh - 6.5rem - env(safe-area-inset-bottom, 0px));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
 	.vca-filter-summary:focus-visible {
 		outline: 3px solid var(--color-border-focus);
-		outline-offset: 2px;
+		outline-offset: -3px;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -300,10 +320,44 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 		}
 	}
 
+	/* Tablet / Desktop (>= 40rem): restore standard inline card above map */
 	@media (min-width: 40rem) {
+		.vca-filter-root {
+			position: static;
+			inset: auto;
+			z-index: auto;
+		}
+
+		.vca-filter-disclosure {
+			border-radius: var(--radius-xl);
+			border-width: var(--border-width-thin);
+			padding: 0;
+			box-shadow: 0 1px 2px 0
+				color-mix(in srgb, var(--color-surface-inverse) 6%, transparent);
+		}
+
 		.vca-filter-summary {
 			padding-inline: var(--space-lg);
 			gap: var(--space-md);
+			border-radius: calc(var(--radius-xl) - 1px);
+		}
+
+		.vca-filter-summary:focus-visible {
+			outline-offset: 2px;
+		}
+
+		.vca-filter-summary::before {
+			rotate: -90deg;
+		}
+
+		.vca-filter-summary:dir(rtl)::before {
+			rotate: 90deg;
+		}
+
+		.vca-filter-panel {
+			max-block-size: none;
+			overflow-y: visible;
+			overscroll-behavior: auto;
 		}
 	}
 
@@ -485,6 +539,9 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 			.trim();
 
 	const initFilter = (root: HTMLElement) => {
+		const disclosure = root.querySelector<HTMLDetailsElement>(
+			'[data-vca-filter-disclosure]',
+		);
 		const form = root.querySelector<HTMLFormElement>('[data-vca-filter-form]');
 		const nombreInput = root.querySelector<HTMLInputElement>(
 			'[data-filter-nombre]',
@@ -626,6 +683,13 @@ const serializedProvincias = JSON.stringify(sortedProvincias);
 					},
 				}),
 			);
+
+			if (
+				disclosure &&
+				window.matchMedia('(max-width: 39.999rem)').matches
+			) {
+				disclosure.open = false;
+			}
 		});
 	};
 
