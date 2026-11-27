@@ -266,35 +266,22 @@ const serializedProvincias = JSON.stringify(
 	<div class="visually-hidden" aria-live="polite" data-map-live-region></div>
 
 	<div
-		class="relative overflow-hidden rounded-xl border border-border bg-surface p-sm shadow-xs sm:p-md"
+		class="vca-map-card relative rounded-xl border border-border bg-surface p-sm shadow-xs sm:p-md"
 	>
-		<!-- Floating province view bar (Nivel 2) -->
+		<!-- Province view header bar (Nivel 2) -->
 		<div
-			class="pointer-events-none absolute inset-x-sm top-sm z-10 flex flex-wrap items-center justify-between gap-sm sm:inset-x-md sm:top-md"
+			class="vca-province-toolbar mb-sm min-w-0 gap-x-sm gap-y-xs border-b border-border pb-sm"
 			data-province-toolbar
 			hidden
 		>
-			<button
-				type="button"
-				data-map-back
-				class="vca-map-back-btn pointer-events-auto inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-xs rounded-full border border-border-strong bg-surface px-md py-sm font-sans text-sm font-semibold text-text shadow-sm hover:bg-bg-subtle active:bg-surface-muted"
-			>
-				<span aria-hidden="true">←</span>
-				<span>Volver al país</span>
-			</button>
-
-			<div
-				class="pointer-events-auto inline-flex items-center gap-xs rounded-full border border-border bg-surface/95 px-md py-xs text-sm shadow-xs"
-			>
-				<span
-					class="font-display text-lg font-semibold text-primary"
-					data-active-province-name
-				></span>
-				<span
-					class="rounded-full bg-secondary-subtle px-sm py-xs font-sans text-xs font-semibold text-success-text"
-					data-active-province-count
-				></span>
-			</div>
+			<span
+				class="min-w-0 font-display text-xl leading-tight font-semibold text-primary"
+				data-active-province-name
+			></span>
+			<span
+				class="shrink-0 rounded-full bg-secondary-subtle px-sm py-xs font-sans text-xs font-semibold text-success-text"
+				data-active-province-count
+			></span>
 		</div>
 
 		<!-- Argentina Interactive SVG Map (SimpleMaps 1000x1000) -->
@@ -387,6 +374,22 @@ const serializedProvincias = JSON.stringify(
 			<!-- Layer 3: Province-level locality circles (Nivel 2, populated dynamically on zoom) -->
 			<g data-layer-locality-markers class="hidden"></g>
 		</svg>
+
+		<!-- Province view footer action (Nivel 2) -->
+		<div
+			class="vca-province-footer mt-sm border-t border-border pt-sm"
+			data-province-footer
+			hidden
+		>
+			<button
+				type="button"
+				data-map-back
+				class="vca-map-back-btn inline-flex min-h-10 cursor-pointer items-center justify-center gap-xs rounded-full border border-border-strong bg-surface px-md py-xs font-sans text-sm font-semibold text-text shadow-xs hover:bg-bg-subtle active:bg-surface-muted"
+			>
+				<span aria-hidden="true">←</span>
+				<span>Volver al mapa</span>
+			</button>
+		</div>
 	</div>
 
 	<script
@@ -397,6 +400,22 @@ const serializedProvincias = JSON.stringify(
 </div>
 
 <style>
+	.vca-map-card {
+		container: vca-map-card / inline-size;
+	}
+
+	.vca-province-toolbar:not([hidden]) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-start;
+	}
+
+	.vca-province-footer:not([hidden]) {
+		display: flex;
+		justify-content: flex-end;
+	}
+
 	.vca-province {
 		stroke-width: 1.25px;
 		stroke-linejoin: round;
@@ -524,6 +543,7 @@ const serializedProvincias = JSON.stringify(
 			'[data-layer-locality-markers]',
 		);
 		const toolbar = root.querySelector<HTMLElement>('[data-province-toolbar]');
+		const footer = root.querySelector<HTMLElement>('[data-province-footer]');
 		const backBtn = root.querySelector<HTMLButtonElement>('[data-map-back]');
 		const activeNameEl = root.querySelector<HTMLElement>(
 			'[data-active-province-name]',
@@ -769,9 +789,10 @@ const serializedProvincias = JSON.stringify(
 			if (activeNameEl) activeNameEl.textContent = provincia.nombre;
 			if (activeCountEl) activeCountEl.textContent = formatVetCount(totalVets);
 			toolbar.hidden = false;
+			if (footer) footer.hidden = false;
 
 			animateViewBox(targetViewBox, () => {
-				backBtn.focus();
+				backBtn.focus({ preventScroll: true });
 			});
 
 			announce(
@@ -786,6 +807,7 @@ const serializedProvincias = JSON.stringify(
 			localityMarkersLayer.classList.add('hidden');
 			localityMarkersLayer.replaceChildren();
 			toolbar.hidden = true;
+			if (footer) footer.hidden = true;
 
 			for (const pathEl of provincePaths) {
 				pathEl.classList.remove('is-selected', 'is-dimmed');
