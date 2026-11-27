@@ -1,0 +1,495 @@
+[
+	{
+		"id": "AR-B",
+		"nombre": "Buenos Aires",
+		"localidades": [
+			{
+				"id": "lomas-de-zamora",
+				"nombre": "Lomas de Zamora",
+				"lat": -34.7609,
+				"lng": -58.4063,
+				"veterinarios": [
+					{
+						"id": "diana-banach",
+						"nombreCompleto": "Diana Banach",
+						"matriculaProvincial": "M.P. 9163",
+						"especialidad": "Clínica de pequeños - Fitoterapia",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · Sólo mensajes",
+						"whatsapp": "5491124923443",
+						"email": "veterinariacannabica@gmail.com"
+					}
+				]
+			},
+			{
+				"id": "bernal",
+				"nombre": "Bernal",
+				"lat": -34.7061,
+				"lng": -58.2817,
+				"veterinarios": [
+					{
+						"id": "victor-sutera",
+						"nombreCompleto": "Víctor Sutera",
+						"matriculaProvincial": "M.P. 14801",
+						"especialidad": "Clínica de pequeños animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492213994447",
+						"email": "vet.sutera@gmail.com"
+					}
+				]
+			},
+			{
+				"id": "la-plata",
+				"nombre": "La Plata",
+				"lat": -34.9205,
+				"lng": -57.9536,
+				"veterinarios": [
+					{
+						"id": "nicolas-destefano",
+						"nombreCompleto": "Nicolás Destefano",
+						"matriculaProvincial": "M.P. 13259",
+						"especialidad": "Etología",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · Sólo mensajes",
+						"whatsapp": "5492214400555",
+						"email": "tricomavet@gmail.com"
+					},
+					{
+						"id": "victor-sutera",
+						"nombreCompleto": "Víctor Sutera",
+						"matriculaProvincial": "M.P. 14801",
+						"especialidad": "Clínica de pequeños animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492213994447",
+						"email": "vet.sutera@gmail.com"
+					}
+				]
+			},
+			{
+				"id": "chacabuco",
+				"nombre": "Chacabuco",
+				"lat": -34.6417,
+				"lng": -60.4739,
+				"veterinarios": [
+					{
+						"id": "silvia-kelly",
+						"nombreCompleto": "Silvia Kelly",
+						"matriculaProvincial": "M.P. 9687",
+						"especialidad": "Clínica de pequeños - Alimentación natural",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492364574861",
+						"email": "silviamlk50@gmail.com"
+					}
+				]
+			},
+			{
+				"id": "tandil",
+				"nombre": "Tandil",
+				"lat": -37.3217,
+				"lng": -59.1332,
+				"veterinarios": [
+					{
+						"id": "roberto-gomez",
+						"nombreCompleto": "Roberto Gómez",
+						"matriculaProvincial": "M.P. 7743",
+						"especialidad": "Cirugía / Clínica médica",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492494240364",
+						"email": "mirasierrastandil@hotmail.com"
+					},
+					{
+						"id": "stella-marcos",
+						"nombreCompleto": "Stella Marcos",
+						"matriculaProvincial": "M.P. 7351",
+						"especialidad": "Laboratorio",
+						"modalidad": "Consultar",
+						"whatsapp": "5492494515780",
+						"email": "smmarcos@hotmail.com"
+					},
+					{
+						"id": "maria-laura-colman",
+						"nombreCompleto": "María Laura Colman",
+						"matriculaProvincial": "M.P. 15315",
+						"especialidad": "Etología clínica - Biodecodificación",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492494647343",
+						"email": "marlaucol08@gmail.com"
+					}
+				]
+			},
+			{
+				"id": "mar-del-plata",
+				"nombre": "Mar del Plata",
+				"lat": -38.0055,
+				"lng": -57.5426,
+				"veterinarios": [
+					{
+						"id": "anabella-cabrera",
+						"nombreCompleto": "Anabella Cabrera",
+						"matriculaProvincial": "M.P. 12116",
+						"especialidad": "Fitoterapia y Terapia Neural",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492235462360",
+						"email": "cabreraanabella@hotmail.com"
+					}
+				]
+			},
+			{
+				"id": "necochea",
+				"nombre": "Necochea",
+				"lat": -38.5545,
+				"lng": -58.7396,
+				"veterinarios": [
+					{
+						"id": "noelia-gargiulo",
+						"nombreCompleto": "Noelia Gargiulo",
+						"matriculaProvincial": "M.P. 14660",
+						"especialidad": "Medicina Felina, Nefrourología, Alimentación Natural y Fitomedicina",
+						"modalidad": "Presencial",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "",
+						"email": "med.vete.integrativa@gmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-H",
+		"nombre": "Chaco",
+		"localidades": [
+			{
+				"id": "resistencia",
+				"nombre": "Resistencia",
+				"lat": -27.4514,
+				"lng": -58.9867,
+				"veterinarios": [
+					{
+						"id": "maria-belen-acuna",
+						"nombreCompleto": "María Belén Acuña",
+						"matriculaProvincial": "M.P. 794",
+						"especialidad": "Alimentación natural método crudo, cocido y patologías. Fitoterapia. Clínica de pequeños y grandes animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · Sólo mensajes",
+						"whatsapp": "5493624060977",
+						"email": "mv.mariabelen.a@gmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-U",
+		"nombre": "Chubut",
+		"localidades": [
+			{
+				"id": "trelew",
+				"nombre": "Trelew",
+				"lat": -43.2489,
+				"lng": -65.3051,
+				"veterinarios": [
+					{
+						"id": "fiorela-giambartolomei",
+						"nombreCompleto": "Fiorela Giambartolomei",
+						"matriculaProvincial": "M.P. 302",
+						"especialidad": "Clínica de pequeños animales y nutrición",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492804356993",
+						"email": "fiogiam@yahoo.com.ar"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-C",
+		"nombre": "Ciudad de Buenos Aires",
+		"localidades": [
+			{
+				"id": "caba",
+				"nombre": "CABA",
+				"lat": -34.6037,
+				"lng": -58.3816,
+				"veterinarios": [
+					{
+						"id": "marina-janeiro",
+						"nombreCompleto": "Marina Janeiro",
+						"matriculaProvincial": "M.N. 7342",
+						"especialidad": "Clínica pequeños y no tradicionales. Acupuntura",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · A domicilio",
+						"whatsapp": "5491155774489",
+						"email": "hhccjaneiro@gmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-X",
+		"nombre": "Córdoba",
+		"localidades": [
+			{
+				"id": "villa-carlos-paz",
+				"nombre": "Villa Carlos Paz",
+				"lat": -31.4241,
+				"lng": -64.4978,
+				"veterinarios": [
+					{
+						"id": "luis-aliaga",
+						"nombreCompleto": "Luis Aliaga",
+						"matriculaProvincial": "M.P. 3270",
+						"especialidad": "Clínica de pequeños animales y manejo del dolor",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5493541383830",
+						"email": "veterinariamoovet@gmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-W",
+		"nombre": "Corrientes",
+		"localidades": [
+			{
+				"id": "corrientes",
+				"nombre": "Corrientes",
+				"lat": -27.4692,
+				"lng": -58.8306,
+				"veterinarios": [
+					{
+						"id": "maria-belen-acuna",
+						"nombreCompleto": "María Belén Acuña",
+						"matriculaProvincial": "M.P. 794",
+						"especialidad": "Alimentación natural método crudo, cocido y patologías. Fitoterapia. Clínica de pequeños y grandes animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · Sólo mensajes",
+						"whatsapp": "5493624060977",
+						"email": "mv.mariabelen.a@gmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-Y",
+		"nombre": "Jujuy",
+		"localidades": [
+			{
+				"id": "san-salvador-de-jujuy",
+				"nombre": "San Salvador de Jujuy",
+				"lat": -24.1858,
+				"lng": -65.2995,
+				"veterinarios": [
+					{
+						"id": "guillermo-toffoli",
+						"nombreCompleto": "Guillermo Toffoli",
+						"matriculaProvincial": "M.P. 066",
+						"especialidad": "Ozonoterapia - Terapia Neural",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5493886827520",
+						"email": "toffoliguillermo1@gmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-M",
+		"nombre": "Mendoza",
+		"localidades": [
+			{
+				"id": "mendoza",
+				"nombre": "Mendoza",
+				"lat": -32.8895,
+				"lng": -68.8458,
+				"veterinarios": [
+					{
+						"id": "guillermo-genta",
+						"nombreCompleto": "Guillermo Genta",
+						"matriculaProvincial": "M.P. 970",
+						"especialidad": "Clínica pequeños animales - Gastroenterología",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · A domicilio",
+						"whatsapp": "5492613041958",
+						"email": "guillegenta84@gmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-Q",
+		"nombre": "Neuquén",
+		"localidades": [
+			{
+				"id": "neuquen",
+				"nombre": "Neuquén",
+				"lat": -38.9516,
+				"lng": -68.0591,
+				"veterinarios": [
+					{
+						"id": "paula-lezcano",
+						"nombreCompleto": "Paula Lezcano",
+						"matriculaProvincial": "M.P. 480",
+						"especialidad": "Fisioterapia y rehabilitación animal",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492995211498",
+						"email": "crean.vet@gmail.com"
+					},
+					{
+						"id": "jose-massabo",
+						"nombreCompleto": "José Massabo",
+						"matriculaProvincial": "M.P. 161",
+						"especialidad": "Cardiología, Anestesia",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · Sólo mensajes",
+						"whatsapp": "5492996330797",
+						"email": "telecannabisvet365@gmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-A",
+		"nombre": "Salta",
+		"localidades": [
+			{
+				"id": "salta",
+				"nombre": "Salta",
+				"lat": -24.7821,
+				"lng": -65.4232,
+				"veterinarios": [
+					{
+						"id": "mariano-navarro-pizarro",
+						"nombreCompleto": "Mariano Navarro Pizarro",
+						"matriculaProvincial": "M.P. 321",
+						"especialidad": "Cirugía de pequeños animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5493875235821",
+						"email": "mnveterinario@yahoo.com.ar"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-D",
+		"nombre": "San Luis",
+		"localidades": [
+			{
+				"id": "san-luis",
+				"nombre": "San Luis",
+				"lat": -33.3017,
+				"lng": -66.3378,
+				"veterinarios": [
+					{
+						"id": "francisco-verges",
+						"nombreCompleto": "Francisco Verges",
+						"matriculaProvincial": "M.P. 699",
+						"especialidad": "Clínica de pequeños animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5492664669916",
+						"email": "panchoverges@hotmail.com"
+					}
+				]
+			},
+			{
+				"id": "quines",
+				"nombre": "Quines",
+				"lat": -32.2302,
+				"lng": -65.8054,
+				"veterinarios": [
+					{
+						"id": "francisco-verges",
+						"nombreCompleto": "Francisco Verges",
+						"matriculaProvincial": "M.P. 699",
+						"especialidad": "Clínica de pequeños animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · A domicilio",
+						"whatsapp": "5492664669916",
+						"email": "panchoverges@hotmail.com"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "AR-S",
+		"nombre": "Santa Fe",
+		"localidades": [
+			{
+				"id": "rosario",
+				"nombre": "Rosario",
+				"lat": -32.9575,
+				"lng": -60.639444,
+				"veterinarios": [
+					{
+						"id": "duilio-bakst",
+						"nombreCompleto": "Duilio Bakst",
+						"matriculaProvincial": "M.P. 747",
+						"especialidad": "Clínica. Cirugía. Ozonoterapia",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5493415791509",
+						"email": "duiliobakst1@gmail.com"
+					},
+					{
+						"id": "marcos-malerbi",
+						"nombreCompleto": "Marcos Malerbi",
+						"matriculaProvincial": "M.P. 1341",
+						"especialidad": "Clínica de pequeños animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5493413400563",
+						"email": "marcosmalerbi@yahoo.com.ar"
+					},
+					{
+						"id": "gaston-nielsen",
+						"nombreCompleto": "Gastón Nielsen",
+						"matriculaProvincial": "M.P. 1795",
+						"especialidad": "Clínica de pequeños animales",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5493413445261",
+						"email": "consulvetmascotas@gmail.com"
+					},
+					{
+						"id": "eliana-sauret",
+						"nombreCompleto": "Eliana Sauret",
+						"matriculaProvincial": "M.P. 1939",
+						"especialidad": "Medicina felina",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo",
+						"whatsapp": "5493416831631",
+						"email": "consulvetmascotas@gmail.com"
+					},
+					{
+						"id": "piero-teruggi",
+						"nombreCompleto": "Piero Teruggi",
+						"matriculaProvincial": "M.P. 1965",
+						"especialidad": "Producción de grandes animales y de granja",
+						"modalidad": "Presencial y Virtual",
+						"detalleModalidad": "Con turno previo · A domicilio",
+						"whatsapp": "5493466550468",
+						"email": "pieroteruggi@hotmail.com"
+					}
+				]
+			}
+		]
+	}
+]

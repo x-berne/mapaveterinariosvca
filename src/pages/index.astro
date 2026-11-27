@@ -1,0 +1,36 @@
+---
+import '../styles/global.css';
+import MapaArgentina, {
+	type ProvinciaNode,
+} from '../components/MapaArgentina.astro';
+import ModalLocalidad from '../components/ModalLocalidad.astro';
+import veterinarios from '../data/veterinarios.json';
+---
+
+<html lang="es-AR">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon-vca_1.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Mapa listado VCA</title>
+	</head>
+	<body>
+		<header class="bg-primary p-md">
+			<img
+				src="/imagotipo-vca.svg"
+				alt="Veterinarios Cannábicos Argentinos"
+				width="2430"
+				height="720"
+				class="h-12 w-auto"
+			/>
+		</header>
+		<main class="px-md py-lg">
+			<h1 class="mb-md text-center">
+				Red de Médicos Veterinarios en Argentina
+			</h1>
+			<MapaArgentina provincias={veterinarios as ProvinciaNode[]} />
+			<ModalLocalidad />
+		</main>
+	</body>
+</html>

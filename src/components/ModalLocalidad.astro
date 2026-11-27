@@ -1,0 +1,285 @@
+---
+// Nivel 3: Modal nativo de localidad (<dialog closedby="any">)
+// Escucha el evento 'vca:select-locality' emitido por MapaArgentina.astro
+const dialogAttrs = { closedby: 'any' } as Record<string, string>;
+---
+
+<dialog
+	id="locality-dialog"
+	aria-labelledby="locality-dialog-title"
+	class="vca-locality-dialog m-auto w-[min(calc(100%-2rem),36rem)] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-xl border border-border bg-surface p-0 text-text shadow-lg"
+	{...dialogAttrs}
+>
+	<header
+		class="flex items-start justify-between gap-md border-b border-border bg-surface px-lg py-md"
+	>
+		<div class="min-w-0">
+			<p
+				class="font-sans text-xs font-semibold tracking-wide text-text-muted uppercase"
+				data-dialog-province
+			>
+			</p>
+			<h1
+				id="locality-dialog-title"
+				class="font-display text-3xl font-semibold text-primary"
+				data-dialog-locality
+			>
+			</h1>
+			<p class="mt-xs font-mono text-xs text-text-subtle" data-dialog-count></p>
+		</div>
+
+		<form method="dialog" class="shrink-0">
+			<button
+				type="submit"
+				value="close"
+				autofocus
+				aria-label="Cerrar ventana"
+				class="vca-dialog-close inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-surface px-sm text-text hover:bg-bg-subtle active:bg-surface-muted"
+			>
+				<span aria-hidden="true" class="text-lg leading-none">✕</span>
+			</button>
+		</form>
+	</header>
+
+	<div
+		class="vca-dialog-body flex-1 overflow-y-auto bg-bg px-lg py-md"
+		data-dialog-list
+	>
+	</div>
+</dialog>
+
+<style>
+	/* Never set display unconditionally on dialog — scope to [open] */
+	.vca-locality-dialog[open] {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.vca-locality-dialog::backdrop {
+		background-color: color-mix(
+			in srgb,
+			var(--color-surface-inverse) 55%,
+			transparent
+		);
+		backdrop-filter: blur(2px);
+	}
+
+	.vca-dialog-close:focus-visible,
+	.vca-locality-dialog :global(a:focus-visible) {
+		outline: 3px solid var(--color-border-focus);
+		outline-offset: 2px;
+	}
+</style>
+
+<script>
+	interface Veterinario {
+		id: string;
+		nombreCompleto: string;
+		matriculaProvincial: string;
+		especialidad: string;
+		modalidad: 'Presencial' | 'Virtual' | 'Presencial y Virtual' | 'Consultar';
+		detalleModalidad?: string;
+		whatsapp: string;
+		email: string;
+	}
+
+	interface LocalidadNode {
+		id: string;
+		nombre: string;
+		veterinarios: Veterinario[];
+	}
+
+	interface ProvinciaNode {
+		id: string;
+		nombre: string;
+	}
+
+	interface SelectLocalityDetail {
+		provincia: ProvinciaNode;
+		localidad: LocalidadNode;
+	}
+
+	const dialog = document.getElementById(
+		'locality-dialog',
+	) as HTMLDialogElement | null;
+
+	if (dialog) {
+		const provinceEl = dialog.querySelector<HTMLElement>(
+			'[data-dialog-province]',
+		);
+		const localityEl = dialog.querySelector<HTMLElement>(
+			'[data-dialog-locality]',
+		);
+		const countEl = dialog.querySelector<HTMLElement>('[data-dialog-count]');
+		const listEl = dialog.querySelector<HTMLElement>('[data-dialog-list]');
+
+		const formatVetCount = (count: number): string =>
+			count === 1 ? '1 veterinario disponible' : `${count} veterinarios disponibles`;
+
+		const createDetailRow = (label: string, value: string): HTMLDivElement => {
+			const row = document.createElement('div');
+			row.className = 'flex flex-col gap-xs sm:flex-row sm:items-baseline sm:gap-sm';
+
+			const dt = document.createElement('dt');
+			dt.className = 'shrink-0 text-xs font-semibold text-text-muted uppercase';
+			dt.textContent = label;
+
+			const dd = document.createElement('dd');
+			dd.className = 'text-sm text-text';
+			dd.textContent = value;
+
+			row.append(dt, dd);
+			return row;
+		};
+
+		const createVetCard = (
+			vet: Veterinario,
+			localidadNombre: string,
+		): HTMLElement => {
+			const card = document.createElement('article');
+			card.className =
+				'rounded-lg border border-border bg-surface p-md shadow-xs';
+
+			// Header: M.V. Nombre + Matrícula Provincial
+			const header = document.createElement('div');
+			header.className =
+				'flex flex-wrap items-baseline justify-between gap-sm border-b border-border pb-sm';
+
+			const name = document.createElement('h2');
+			name.className = 'font-display text-2xl font-semibold text-text';
+			name.textContent = `M.V. ${vet.nombreCompleto}`;
+
+			const mp = document.createElement('span');
+			mp.className =
+				'rounded-md bg-primary-subtle px-sm py-xs font-mono text-xs font-semibold text-primary';
+			mp.textContent = vet.matriculaProvincial;
+
+			header.append(name, mp);
+
+			// Modalidad badge (+ detalle opcional)
+			const badgeWrap = document.createElement('div');
+			badgeWrap.className = 'mt-sm flex flex-wrap items-center gap-xs';
+
+			const modBadge = document.createElement('span');
+			modBadge.className =
+				'inline-flex items-center rounded-full bg-secondary-subtle px-sm py-xs text-xs font-semibold text-success-text';
+			modBadge.textContent = vet.modalidad;
+			badgeWrap.append(modBadge);
+
+			if (vet.detalleModalidad) {
+				const detailBadge = document.createElement('span');
+				detailBadge.className =
+					'inline-flex items-center rounded-full bg-surface-muted px-sm py-xs text-xs font-medium text-text-muted';
+				detailBadge.textContent = vet.detalleModalidad;
+				badgeWrap.append(detailBadge);
+			}
+
+			// Structured details: Especialidad & Localidad
+			const dl = document.createElement('dl');
+			dl.className = 'mt-md flex flex-col gap-sm';
+			if (vet.especialidad) {
+				dl.append(createDetailRow('Especialidad', vet.especialidad));
+			}
+			dl.append(createDetailRow('Localidad', localidadNombre));
+
+			card.append(header, badgeWrap, dl);
+
+			// Contact actions: WhatsApp & Mail
+			const digits = vet.whatsapp.replace(/\D/g, '');
+			const email = vet.email.trim();
+
+			if (digits || email) {
+				const actions = document.createElement('div');
+				actions.className = 'mt-md flex flex-wrap gap-sm border-t border-border pt-md';
+
+				if (digits) {
+					const waText = encodeURIComponent(
+						`Hola M.V. ${vet.nombreCompleto}, te contacto desde el mapa de Veterinarios Cannábicos Argentinos.`,
+					);
+					const waLink = document.createElement('a');
+					waLink.href = `https://wa.me/${digits}?text=${waText}`;
+					waLink.target = '_blank';
+					waLink.rel = 'noopener noreferrer';
+					waLink.className =
+						'inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-xs rounded-lg bg-secondary px-md py-sm text-sm font-semibold text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-active';
+					waLink.textContent = 'WhatsApp';
+					actions.append(waLink);
+				}
+
+				if (email) {
+					const mailLink = document.createElement('a');
+					mailLink.href = `mailto:${email}`;
+					mailLink.className =
+						'inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-xs rounded-lg border border-primary bg-surface px-md py-sm text-sm font-semibold text-primary hover:bg-primary-subtle active:bg-primary-subtle';
+					mailLink.textContent = 'Mail';
+					actions.append(mailLink);
+				}
+
+				card.append(actions);
+			}
+
+			return card;
+		};
+
+		const openLocalityDialog = ({
+			provincia,
+			localidad,
+		}: SelectLocalityDetail) => {
+			if (provinceEl) provinceEl.textContent = provincia.nombre;
+			if (localityEl) localityEl.textContent = localidad.nombre;
+			if (countEl) {
+				countEl.textContent = formatVetCount(localidad.veterinarios.length);
+			}
+
+			if (listEl) {
+				const container = document.createElement('div');
+				container.className = 'flex flex-col gap-md';
+
+				for (const vet of localidad.veterinarios) {
+					container.append(createVetCard(vet, localidad.nombre));
+				}
+
+				listEl.replaceChildren(container);
+				listEl.scrollTop = 0;
+			}
+
+			if (!dialog.open) {
+				dialog.showModal();
+			}
+		};
+
+		document.addEventListener('vca:select-locality', (event) => {
+			const detail = (event as CustomEvent<SelectLocalityDetail>).detail;
+			if (!detail?.localidad || !detail?.provincia) return;
+			openLocalityDialog(detail);
+		});
+
+		// Reset returnValue on close to avoid stale values across openings
+		dialog.addEventListener('close', () => {
+			dialog.returnValue = '';
+		});
+
+		// Mandatory fallback for closedby="any" on browsers without native support (Safari/iOS)
+		if (!('closedBy' in HTMLDialogElement.prototype)) {
+			const outside = (e: PointerEvent, el: HTMLDialogElement): boolean => {
+				const r = el.getBoundingClientRect();
+				return (
+					e.clientX < r.left ||
+					e.clientX > r.right ||
+					e.clientY < r.top ||
+					e.clientY > r.bottom
+				);
+			};
+
+			let pressedOutside = false;
+			dialog.addEventListener('pointerdown', (e) => {
+				pressedOutside = outside(e, dialog);
+			});
+			dialog.addEventListener('pointerup', (e) => {
+				if (pressedOutside && outside(e, dialog)) {
+					dialog.close();
+				}
+			});
+		}
+	}
+</script>

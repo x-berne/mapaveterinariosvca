@@ -1,0 +1,858 @@
+---
+import argentinaSvgRaw from '../assets/ar.svg?raw';
+
+export type ModalidadAtencion =
+	| 'Presencial'
+	| 'Virtual'
+	| 'Presencial y Virtual'
+	| 'Consultar';
+
+export interface Veterinario {
+	id: string;
+	nombreCompleto: string;
+	matriculaProvincial: string;
+	especialidad: string;
+	modalidad: ModalidadAtencion;
+	detalleModalidad?: string;
+	whatsapp: string;
+	email: string;
+}
+
+export interface LocalidadNode {
+	id: string;
+	nombre: string;
+	lat?: number;
+	lng?: number;
+	cx?: number;
+	cy?: number;
+	veterinarios: Veterinario[];
+}
+
+export interface ProvinciaNode {
+	id: string;
+	nombre: string;
+	cx?: number;
+	cy?: number;
+	localidades: LocalidadNode[];
+}
+
+interface ResolvedLocalidadNode extends LocalidadNode {
+	cx: number;
+	cy: number;
+}
+
+interface ResolvedProvinciaNode extends Omit<ProvinciaNode, 'localidades'> {
+	cx: number;
+	cy: number;
+	localidades: ResolvedLocalidadNode[];
+}
+
+interface Props {
+	provincias?: ProvinciaNode[];
+}
+
+interface SvgProvinceFeature {
+	id: string;
+	nombre: string;
+	d: string;
+	cx: number;
+	cy: number;
+}
+
+interface CalibrationPoint {
+	lat: number;
+	lng: number;
+	x: number;
+	y: number;
+}
+
+const normalizeProvinceId = (rawId: string): string => {
+	const cleaned = rawId.trim().toUpperCase();
+	if (/^AR-[A-Z]$/.test(cleaned)) return cleaned;
+	if (/^AR[A-Z]$/.test(cleaned)) return `AR-${cleaned.slice(2)}`;
+	return cleaned;
+};
+
+const toMercatorY = (lat: number): number =>
+	Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+
+const fitLinear = (
+	pairs: Array<{ input: number; output: number }>,
+): { scale: number; offset: number } => {
+	const n = pairs.length;
+	let sumX = 0;
+	let sumY = 0;
+	let sumXX = 0;
+	let sumXY = 0;
+	for (const { input, output } of pairs) {
+		sumX += input;
+		sumY += output;
+		sumXX += input * input;
+		sumXY += input * output;
+	}
+	const denom = n * sumXX - sumX * sumX;
+	const scale = denom !== 0 ? (n * sumXY - sumX * sumY) / denom : 0;
+	const offset = (sumY - scale * sumX) / n;
+	return { scale, offset };
+};
+
+// Parse geographic calibration points from SimpleMaps <g id="points">
+const calibrationPoints: CalibrationPoint[] = [];
+const pointsGroup = argentinaSvgRaw.match(
+	/<g[^>]*id="points"[^>]*>([\s\S]*?)<\/g>/,
+)?.[1];
+
+if (pointsGroup) {
+	for (const match of pointsGroup.matchAll(/<circle\s+([^>]+?)\/?>/g)) {
+		const attrs = match[1];
+		const coordsRaw = attrs.match(/\bclass="([^"]+)"/)?.[1];
+		const x = Number(attrs.match(/\bcx="([^"]+)"/)?.[1]);
+		const y = Number(attrs.match(/\bcy="([^"]+)"/)?.[1]);
+		if (!coordsRaw || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+
+		const [lat, lng] = coordsRaw.split('|').map(Number);
+		if (Number.isFinite(lat) && Number.isFinite(lng)) {
+			calibrationPoints.push({ lat, lng, x, y });
+		}
+	}
+}
+
+const lngFit =
+	calibrationPoints.length >= 2
+		? fitLinear(calibrationPoints.map((p) => ({ input: p.lng, output: p.x })))
+		: { scale: 0, offset: 500 };
+
+const latFit =
+	calibrationPoints.length >= 2
+		? fitLinear(
+				calibrationPoints.map((p) => ({
+					input: toMercatorY(p.lat),
+					output: p.y,
+				})),
+			)
+		: { scale: 0, offset: 500 };
+
+const projectLatLngToSvg = (
+	lat: number,
+	lng: number,
+): { cx: number; cy: number } => ({
+	cx: Number((lng * lngFit.scale + lngFit.offset).toFixed(2)),
+	cy: Number((toMercatorY(lat) * latFit.scale + latFit.offset).toFixed(2)),
+});
+
+// Parse default centroids from SimpleMaps <g id="label_points">
+const labelPointsMap = new Map<string, { cx: number; cy: number }>();
+const labelPointsGroup = argentinaSvgRaw.match(
+	/<g[^>]*id="label_points"[^>]*>([\s\S]*?)<\/g>/,
+)?.[1];
+
+if (labelPointsGroup) {
+	for (const match of labelPointsGroup.matchAll(/<circle\s+([^>]+?)\/?>/g)) {
+		const attrs = match[1];
+		const id = attrs.match(/\bid="([^"]+)"/)?.[1];
+		const cx = Number(attrs.match(/\bcx="([^"]+)"/)?.[1]);
+		const cy = Number(attrs.match(/\bcy="([^"]+)"/)?.[1]);
+		if (id && Number.isFinite(cx) && Number.isFinite(cy)) {
+			labelPointsMap.set(normalizeProvinceId(id), { cx, cy });
+		}
+	}
+}
+
+// Parse province paths from SimpleMaps <g id="features">
+const featuresGroup = argentinaSvgRaw.match(
+	/<g[^>]*id="features"[^>]*>([\s\S]*?)<\/g>/,
+)?.[1];
+
+const svgFeatures: SvgProvinceFeature[] = [];
+if (featuresGroup) {
+	for (const match of featuresGroup.matchAll(/<path\s+([^>]+?)\/?>/g)) {
+		const attrs = match[1];
+		const rawId = attrs.match(/\bid="([^"]+)"/)?.[1];
+		const nombre = attrs.match(/\bname="([^"]+)"/)?.[1];
+		const d = attrs.match(/\bd="([^"]+)"/)?.[1];
+		if (!rawId || !nombre || !d) continue;
+
+		const id = normalizeProvinceId(rawId);
+		const center = labelPointsMap.get(id) ?? { cx: 500, cy: 500 };
+		svgFeatures.push({
+			id,
+			nombre,
+			d,
+			cx: center.cx,
+			cy: center.cy,
+		});
+	}
+}
+
+const { provincias = [] } = Astro.props;
+
+const resolveLocalityCoords = (
+	loc: LocalidadNode,
+	fallback: { cx: number; cy: number },
+): ResolvedLocalidadNode => {
+	if (Number.isFinite(loc.cx) && Number.isFinite(loc.cy)) {
+		return { ...loc, cx: loc.cx as number, cy: loc.cy as number };
+	}
+	if (Number.isFinite(loc.lat) && Number.isFinite(loc.lng)) {
+		const projected = projectLatLngToSvg(loc.lat as number, loc.lng as number);
+		return { ...loc, cx: projected.cx, cy: projected.cy };
+	}
+	return { ...loc, cx: fallback.cx, cy: fallback.cy };
+};
+
+const provinciasById = new Map<string, ResolvedProvinciaNode>();
+for (const prov of provincias) {
+	const normalizedId = normalizeProvinceId(prov.id);
+	const defaultCenter = labelPointsMap.get(normalizedId) ?? { cx: 500, cy: 500 };
+	const provCenter = {
+		cx: Number.isFinite(prov.cx) ? (prov.cx as number) : defaultCenter.cx,
+		cy: Number.isFinite(prov.cy) ? (prov.cy as number) : defaultCenter.cy,
+	};
+
+	provinciasById.set(normalizedId, {
+		...prov,
+		id: normalizedId,
+		cx: provCenter.cx,
+		cy: provCenter.cy,
+		localidades: prov.localidades.map((loc) =>
+			resolveLocalityCoords(loc, provCenter),
+		),
+	});
+}
+
+const getTotalVeterinarios = (prov?: ResolvedProvinciaNode): number => {
+	if (!prov) return 0;
+	return new Set(
+		prov.localidades.flatMap((loc) => loc.veterinarios.map((v) => v.id)),
+	).size;
+};
+
+const formatVetCount = (count: number): string =>
+	count === 1 ? '1 veterinario' : `${count} veterinarios`;
+
+const getProvinceAriaLabel = (nombre: string, count: number): string => {
+	const prefix =
+		nombre === 'Ciudad de Buenos Aires' || nombre === 'CABA'
+			? nombre
+			: `Provincia de ${nombre}`;
+	return `${prefix}: ${formatVetCount(count)}`;
+};
+
+const renderedProvinces = svgFeatures.map((feature) => {
+	const data = provinciasById.get(feature.id);
+	const count = getTotalVeterinarios(data);
+	const nombre = data?.nombre ?? feature.nombre;
+	const cx = data?.cx ?? feature.cx;
+	const cy = data?.cy ?? feature.cy;
+
+	return {
+		id: feature.id,
+		nombre,
+		d: feature.d,
+		cx,
+		cy,
+		count,
+		isActive: count > 0,
+		ariaLabel: getProvinceAriaLabel(nombre, count),
+	};
+});
+
+const serializedProvincias = JSON.stringify(
+	Array.from(provinciasById.values()),
+);
+---
+
+<div class="vca-map-root relative mx-auto w-full max-w-3xl" data-vca-map>
+	<div class="visually-hidden" aria-live="polite" data-map-live-region></div>
+
+	<div
+		class="relative overflow-hidden rounded-xl border border-border bg-surface p-sm shadow-xs sm:p-md"
+	>
+		<!-- Floating province view bar (Nivel 2) -->
+		<div
+			class="pointer-events-none absolute inset-x-sm top-sm z-10 flex flex-wrap items-center justify-between gap-sm sm:inset-x-md sm:top-md"
+			data-province-toolbar
+			hidden
+		>
+			<button
+				type="button"
+				data-map-back
+				class="vca-map-back-btn pointer-events-auto inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-xs rounded-full border border-border-strong bg-surface px-md py-sm font-sans text-sm font-semibold text-text shadow-sm hover:bg-bg-subtle active:bg-surface-muted"
+			>
+				<span aria-hidden="true">←</span>
+				<span>Volver al país</span>
+			</button>
+
+			<div
+				class="pointer-events-auto inline-flex items-center gap-xs rounded-full border border-border bg-surface/95 px-md py-xs text-sm shadow-xs"
+			>
+				<span
+					class="font-display text-lg font-semibold text-primary"
+					data-active-province-name
+				></span>
+				<span
+					class="rounded-full bg-secondary-subtle px-sm py-xs font-mono text-xs font-semibold text-success-text"
+					data-active-province-count
+				></span>
+			</div>
+		</div>
+
+		<!-- Argentina Interactive SVG Map (SimpleMaps 1000x1000) -->
+		<svg
+			data-map-svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 1000 1000"
+			preserveAspectRatio="xMidYMid meet"
+			role="group"
+			aria-label="Mapa de Argentina por provincias"
+			class="vca-map-svg block h-auto max-h-[75dvh] w-full select-none"
+		>
+			<title>Mapa de Argentina por provincias</title>
+
+			<!-- Layer 1: Province paths -->
+			<g data-layer-provinces>
+				{
+					renderedProvinces.map((prov) =>
+						prov.isActive ? (
+							<path
+								id={prov.id}
+								d={prov.d}
+								data-province-path
+								data-province-id={prov.id}
+								data-province-name={prov.nombre}
+								data-province-count={prov.count}
+								tabindex="0"
+								role="button"
+								aria-label={prov.ariaLabel}
+								class="vca-province vca-province--active cursor-pointer fill-primary stroke-surface hover:fill-primary-hover active:fill-primary-active"
+								vector-effect="non-scaling-stroke"
+							/>
+						) : (
+							<path
+								id={prov.id}
+								d={prov.d}
+								data-province-path
+								data-province-id={prov.id}
+								data-province-name={prov.nombre}
+								data-province-count="0"
+								aria-disabled="true"
+								class="vca-province vca-province--inactive cursor-default fill-surface-muted stroke-border-strong"
+								vector-effect="non-scaling-stroke"
+							/>
+						),
+					)
+				}
+			</g>
+
+			<!-- Layer 2: Country-level province count circles (Nivel 1) -->
+			<g data-layer-province-markers>
+				{
+					renderedProvinces
+						.filter((prov) => prov.isActive)
+						.map((prov) => (
+							<g
+								class="vca-province-marker cursor-pointer"
+								data-province-marker
+								data-province-id={prov.id}
+								aria-hidden="true"
+							>
+								<circle
+									cx={prov.cx}
+									cy={prov.cy}
+									r="20"
+									class="fill-transparent"
+								/>
+								<circle
+									cx={prov.cx}
+									cy={prov.cy}
+									r="14"
+									class="vca-marker-circle fill-secondary stroke-surface"
+									stroke-width="2"
+									vector-effect="non-scaling-stroke"
+								/>
+								<text
+									x={prov.cx}
+									y={prov.cy}
+									text-anchor="middle"
+									dominant-baseline="central"
+									class="pointer-events-none fill-secondary-foreground font-mono text-[11px] font-semibold"
+								>
+									{prov.count}
+								</text>
+							</g>
+						))
+				}
+			</g>
+
+			<!-- Layer 3: Province-level locality circles (Nivel 2, populated dynamically on zoom) -->
+			<g data-layer-locality-markers class="hidden"></g>
+		</svg>
+	</div>
+
+	<script
+		type="application/json"
+		data-provincias-json
+		set:html={serializedProvincias}
+	/>
+</div>
+
+<style>
+	.vca-province {
+		stroke-width: 1.25px;
+		stroke-linejoin: round;
+		transition:
+			fill 150ms ease,
+			opacity 150ms ease;
+	}
+
+	.vca-province:focus-visible,
+	.vca-locality-marker:focus-visible,
+	.vca-map-back-btn:focus-visible {
+		outline: 3px solid var(--color-border-focus);
+		outline-offset: 2px;
+	}
+
+	.vca-province--active.is-selected {
+		fill: var(--color-primary-subtle);
+		stroke: var(--color-primary);
+		stroke-width: 2px;
+	}
+
+	.vca-province.is-dimmed {
+		opacity: 0.35;
+		pointer-events: none;
+	}
+
+	.vca-marker-circle {
+		transition: fill 150ms ease;
+	}
+
+	.vca-province-marker:hover .vca-marker-circle,
+	.vca-locality-marker:hover .vca-marker-circle {
+		fill: var(--color-secondary-hover);
+	}
+
+	.vca-province-marker:active .vca-marker-circle,
+	.vca-locality-marker:active .vca-marker-circle {
+		fill: var(--color-secondary-active);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.vca-province-marker .vca-marker-circle,
+		.vca-locality-marker .vca-marker-circle {
+			transition:
+				fill 150ms ease,
+				transform 150ms ease;
+			transform-box: fill-box;
+			transform-origin: center;
+		}
+
+		.vca-province-marker:hover .vca-marker-circle,
+		.vca-locality-marker:hover .vca-marker-circle {
+			transform: scale(1.1);
+		}
+	}
+
+	@media (pointer: coarse) {
+		.vca-map-back-btn {
+			min-block-size: 44px;
+			min-inline-size: 44px;
+		}
+	}
+</style>
+
+<script>
+	interface Veterinario {
+		id: string;
+		nombreCompleto: string;
+		matriculaProvincial: string;
+		especialidad: string;
+		modalidad: 'Presencial' | 'Virtual' | 'Presencial y Virtual' | 'Consultar';
+		detalleModalidad?: string;
+		whatsapp: string;
+		email: string;
+	}
+
+	interface LocalidadNode {
+		id: string;
+		nombre: string;
+		cx: number;
+		cy: number;
+		veterinarios: Veterinario[];
+	}
+
+	interface ProvinciaNode {
+		id: string;
+		nombre: string;
+		cx: number;
+		cy: number;
+		localidades: LocalidadNode[];
+	}
+
+	interface ViewBoxRect {
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+	}
+
+	const COUNTRY_VIEWBOX: ViewBoxRect = { x: 0, y: 0, w: 1000, h: 1000 };
+	const SVG_NS = 'http://www.w3.org/2000/svg';
+	const ZOOM_DURATION_MS = 400;
+
+	const formatVetCount = (count: number): string =>
+		count === 1 ? '1 veterinario' : `${count} veterinarios`;
+
+	const formatViewBox = (vb: ViewBoxRect): string =>
+		`${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`;
+
+	const parseViewBox = (raw: string | null): ViewBoxRect => {
+		if (!raw) return { ...COUNTRY_VIEWBOX };
+		const parts = raw.trim().split(/\s+/).map(Number);
+		if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
+			return { ...COUNTRY_VIEWBOX };
+		}
+		return { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
+	};
+
+	const initMap = (root: HTMLElement) => {
+		const svg = root.querySelector<SVGSVGElement>('[data-map-svg]');
+		const provinceMarkersLayer = root.querySelector<SVGGElement>(
+			'[data-layer-province-markers]',
+		);
+		const localityMarkersLayer = root.querySelector<SVGGElement>(
+			'[data-layer-locality-markers]',
+		);
+		const toolbar = root.querySelector<HTMLElement>('[data-province-toolbar]');
+		const backBtn = root.querySelector<HTMLButtonElement>('[data-map-back]');
+		const activeNameEl = root.querySelector<HTMLElement>(
+			'[data-active-province-name]',
+		);
+		const activeCountEl = root.querySelector<HTMLElement>(
+			'[data-active-province-count]',
+		);
+		const liveRegion = root.querySelector<HTMLElement>(
+			'[data-map-live-region]',
+		);
+		const jsonScript = root.querySelector<HTMLScriptElement>(
+			'[data-provincias-json]',
+		);
+
+		if (
+			!svg ||
+			!provinceMarkersLayer ||
+			!localityMarkersLayer ||
+			!toolbar ||
+			!backBtn
+		) {
+			return;
+		}
+
+		let provincias: ProvinciaNode[] = [];
+		try {
+			provincias = JSON.parse(jsonScript?.textContent || '[]');
+		} catch {
+			provincias = [];
+		}
+
+		const provinciasById = new Map<string, ProvinciaNode>(
+			provincias.map((p) => [p.id, p]),
+		);
+
+		const provincePaths = Array.from(
+			svg.querySelectorAll<SVGPathElement>('[data-province-path]'),
+		);
+		const provinceMarkers = Array.from(
+			svg.querySelectorAll<SVGGElement>('[data-province-marker]'),
+		);
+
+		let currentProvinceId: string | null = null;
+		let animFrameId: number | null = null;
+
+		const prefersReducedMotion = (): boolean =>
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		const isCoarsePointer = (): boolean =>
+			window.matchMedia('(pointer: coarse)').matches;
+
+		const announce = (message: string) => {
+			if (!liveRegion) return;
+			liveRegion.textContent = '';
+			window.setTimeout(() => {
+				liveRegion.textContent = message;
+			}, 30);
+		};
+
+		const animateViewBox = (target: ViewBoxRect, onDone?: () => void) => {
+			if (animFrameId !== null) {
+				cancelAnimationFrame(animFrameId);
+				animFrameId = null;
+			}
+
+			if (prefersReducedMotion()) {
+				svg.setAttribute('viewBox', formatViewBox(target));
+				onDone?.();
+				return;
+			}
+
+			const start = parseViewBox(svg.getAttribute('viewBox'));
+			const startTime = performance.now();
+
+			const step = (now: number) => {
+				const elapsed = now - startTime;
+				const t = Math.min(1, elapsed / ZOOM_DURATION_MS);
+				// Ease-out cubic
+				const eased = 1 - Math.pow(1 - t, 3);
+
+				const next: ViewBoxRect = {
+					x: start.x + (target.x - start.x) * eased,
+					y: start.y + (target.y - start.y) * eased,
+					w: start.w + (target.w - start.w) * eased,
+					h: start.h + (target.h - start.h) * eased,
+				};
+				svg.setAttribute('viewBox', formatViewBox(next));
+
+				if (t < 1) {
+					animFrameId = requestAnimationFrame(step);
+				} else {
+					animFrameId = null;
+					onDone?.();
+				}
+			};
+
+			animFrameId = requestAnimationFrame(step);
+		};
+
+		const computeProvinceViewBox = (pathEl: SVGPathElement): ViewBoxRect => {
+			const bbox = pathEl.getBBox();
+			const maxDim = Math.max(bbox.width, bbox.height);
+			const padding = Math.max(maxDim * 0.22, 12);
+			const size = Math.min(1000, Math.max(maxDim + padding * 2, 64));
+
+			const centerX = bbox.x + bbox.width / 2;
+			const centerY = bbox.y + bbox.height / 2;
+
+			let x = centerX - size / 2;
+			let y = centerY - size / 2;
+
+			// Clamp softly inside 0..1000 so the map stays framed
+			x = Math.max(0, Math.min(1000 - size, x));
+			y = Math.max(0, Math.min(1000 - size, y));
+
+			return { x, y, w: size, h: size };
+		};
+
+		const renderLocalityMarkers = (
+			provincia: ProvinciaNode,
+			targetViewBox: ViewBoxRect,
+		) => {
+			localityMarkersLayer.replaceChildren();
+
+			const scale = targetViewBox.w / 1000;
+			const visibleRadius = (isCoarsePointer() ? 20 : 16) * scale;
+			const hitRadius = Math.max(visibleRadius * 1.45, 28 * scale);
+			const fontSize = Math.max(12 * scale, 1.5);
+
+			for (const localidad of provincia.localidades) {
+				const count = localidad.veterinarios.length;
+				if (count === 0) continue;
+
+				const group = document.createElementNS(SVG_NS, 'g');
+				group.setAttribute('class', 'vca-locality-marker cursor-pointer');
+				group.setAttribute('role', 'button');
+				group.setAttribute('tabindex', '0');
+				group.setAttribute(
+					'aria-label',
+					`Localidad de ${localidad.nombre}: ${formatVetCount(count)}`,
+				);
+				group.dataset.localityId = localidad.id;
+
+				const hitCircle = document.createElementNS(SVG_NS, 'circle');
+				hitCircle.setAttribute('cx', String(localidad.cx));
+				hitCircle.setAttribute('cy', String(localidad.cy));
+				hitCircle.setAttribute('r', hitRadius.toFixed(2));
+				hitCircle.setAttribute('class', 'fill-transparent');
+
+				const circle = document.createElementNS(SVG_NS, 'circle');
+				circle.setAttribute('cx', String(localidad.cx));
+				circle.setAttribute('cy', String(localidad.cy));
+				circle.setAttribute('r', visibleRadius.toFixed(2));
+				circle.setAttribute(
+					'class',
+					'vca-marker-circle fill-secondary stroke-surface',
+				);
+				circle.setAttribute('stroke-width', '2');
+				circle.setAttribute('vector-effect', 'non-scaling-stroke');
+
+				const label = document.createElementNS(SVG_NS, 'text');
+				label.setAttribute('x', String(localidad.cx));
+				label.setAttribute('y', String(localidad.cy));
+				label.setAttribute('text-anchor', 'middle');
+				label.setAttribute('dominant-baseline', 'central');
+				label.setAttribute(
+					'class',
+					'pointer-events-none fill-secondary-foreground font-mono font-semibold',
+				);
+				label.setAttribute('font-size', `${fontSize.toFixed(2)}px`);
+				label.textContent = String(count);
+
+				const activateLocality = () => {
+					root.dispatchEvent(
+						new CustomEvent('vca:select-locality', {
+							bubbles: true,
+							detail: { provincia, localidad },
+						}),
+					);
+				};
+
+				group.addEventListener('click', (e) => {
+					e.stopPropagation();
+					activateLocality();
+				});
+
+				// Native button keyboard parity: Enter on keydown, Space on keyup
+				group.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						activateLocality();
+					} else if (e.key === ' ') {
+						e.preventDefault();
+					}
+				});
+
+				group.addEventListener('keyup', (e) => {
+					if (e.key === ' ') {
+						e.preventDefault();
+						activateLocality();
+					}
+				});
+
+				group.append(hitCircle, circle, label);
+				localityMarkersLayer.append(group);
+			}
+
+			localityMarkersLayer.classList.remove('hidden');
+		};
+
+		const zoomToProvince = (provinceId: string) => {
+			const provincia = provinciasById.get(provinceId);
+			if (!provincia) return;
+
+			const totalVets = new Set(
+				provincia.localidades.flatMap((loc) =>
+					loc.veterinarios.map((v) => v.id),
+				),
+			).size;
+			if (totalVets === 0) return;
+
+			const targetPath = provincePaths.find(
+				(p) => p.dataset.provinceId === provinceId,
+			);
+			if (!targetPath) return;
+
+			currentProvinceId = provinceId;
+			const targetViewBox = computeProvinceViewBox(targetPath);
+
+			// Update visual and tab states on provinces
+			for (const pathEl of provincePaths) {
+				const isSelected = pathEl.dataset.provinceId === provinceId;
+				pathEl.classList.toggle('is-selected', isSelected);
+				pathEl.classList.toggle('is-dimmed', !isSelected);
+				if (pathEl.getAttribute('role') === 'button') {
+					pathEl.removeAttribute('tabindex');
+				}
+			}
+
+			provinceMarkersLayer.classList.add('hidden');
+			renderLocalityMarkers(provincia, targetViewBox);
+
+			if (activeNameEl) activeNameEl.textContent = provincia.nombre;
+			if (activeCountEl) activeCountEl.textContent = formatVetCount(totalVets);
+			toolbar.hidden = false;
+
+			animateViewBox(targetViewBox, () => {
+				backBtn.focus();
+			});
+
+			announce(
+				`Vista de ${provincia.nombre}: ${formatVetCount(totalVets)} en ${provincia.localidades.length} ${provincia.localidades.length === 1 ? 'localidad' : 'localidades'}.`,
+			);
+		};
+
+		const resetToCountry = () => {
+			const previousProvinceId = currentProvinceId;
+			currentProvinceId = null;
+
+			localityMarkersLayer.classList.add('hidden');
+			localityMarkersLayer.replaceChildren();
+			toolbar.hidden = true;
+
+			for (const pathEl of provincePaths) {
+				pathEl.classList.remove('is-selected', 'is-dimmed');
+				if (pathEl.getAttribute('role') === 'button') {
+					pathEl.setAttribute('tabindex', '0');
+				}
+			}
+
+			provinceMarkersLayer.classList.remove('hidden');
+
+			animateViewBox(COUNTRY_VIEWBOX, () => {
+				if (previousProvinceId) {
+					const prevPath = provincePaths.find(
+						(p) => p.dataset.provinceId === previousProvinceId,
+					);
+					prevPath?.focus();
+				}
+			});
+
+			announce('Vista completa de Argentina.');
+		};
+
+		// Bind active province path interactions (click + keyboard)
+		for (const pathEl of provincePaths) {
+			const provinceId = pathEl.dataset.provinceId;
+			const count = Number(pathEl.dataset.provinceCount ?? '0');
+			if (!provinceId || count <= 0) continue;
+
+			const activate = () => {
+				if (currentProvinceId === provinceId) return;
+				zoomToProvince(provinceId);
+			};
+
+			pathEl.addEventListener('click', activate);
+			pathEl.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					activate();
+				} else if (e.key === ' ') {
+					e.preventDefault();
+				}
+			});
+			pathEl.addEventListener('keyup', (e) => {
+				if (e.key === ' ') {
+					e.preventDefault();
+					activate();
+				}
+			});
+		}
+
+		// Bind province count circle clicks (same zoom action as the province path)
+		for (const markerEl of provinceMarkers) {
+			const provinceId = markerEl.dataset.provinceId;
+			if (!provinceId) continue;
+
+			markerEl.addEventListener('click', (e) => {
+				e.stopPropagation();
+				zoomToProvince(provinceId);
+			});
+		}
+
+		backBtn.addEventListener('click', resetToCountry);
+	};
+
+	for (const mapRoot of document.querySelectorAll<HTMLElement>(
+		'[data-vca-map]',
+	)) {
+		initMap(mapRoot);
+	}
+</script>
