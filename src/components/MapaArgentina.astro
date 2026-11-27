@@ -262,7 +262,7 @@ const serializedProvincias = JSON.stringify(
 );
 ---
 
-<div class="vca-map-root relative mx-auto w-full max-w-3xl" data-vca-map>
+<div class="vca-map-root relative mx-auto w-full" data-vca-map>
 	<div class="visually-hidden" aria-live="polite" data-map-live-region></div>
 
 	<div
@@ -284,96 +284,158 @@ const serializedProvincias = JSON.stringify(
 			></span>
 		</div>
 
-		<!-- Argentina Interactive SVG Map (SimpleMaps 1000x1000) -->
-		<svg
-			data-map-svg
-			xmlns="http://www.w3.org/2000/svg"
-			viewBox="0 0 1000 1000"
-			preserveAspectRatio="xMidYMid meet"
-			role="group"
-			aria-label="Mapa de Argentina por provincias"
-			class="vca-map-svg block h-auto max-h-[75dvh] w-full select-none"
+		<!-- Vertical interactive viewport stage for Argentina SVG -->
+		<div
+			class="vca-map-stage relative h-[clamp(520px,80dvh,800px)] w-full overflow-hidden rounded-lg bg-bg"
+			data-map-stage
 		>
-			<title>Mapa de Argentina por provincias</title>
+			<!-- Argentina Interactive SVG Map (cropped to Argentina vertical bounds) -->
+			<svg
+				data-map-svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="266 20 468 960"
+				preserveAspectRatio="xMidYMid meet"
+				role="group"
+				aria-label="Mapa de Argentina por provincias"
+				class="vca-map-svg block h-full w-full select-none"
+			>
+				<title>Mapa de Argentina por provincias</title>
 
-			<!-- Layer 1: Province paths -->
-			<g data-layer-provinces>
-				{
-					renderedProvinces.map((prov) =>
-						prov.isActive ? (
-							<path
-								id={prov.id}
-								d={prov.d}
-								data-province-path
-								data-province-id={prov.id}
-								data-province-name={prov.nombre}
-								data-province-count={prov.count}
-								tabindex="0"
-								role="button"
-								aria-label={prov.ariaLabel}
-								class="vca-province vca-province--active cursor-pointer fill-primary stroke-surface hover:fill-primary-hover active:fill-primary-active"
-								vector-effect="non-scaling-stroke"
-							/>
-						) : (
-							<path
-								id={prov.id}
-								d={prov.d}
-								data-province-path
-								data-province-id={prov.id}
-								data-province-name={prov.nombre}
-								data-province-count="0"
-								aria-disabled="true"
-								class="vca-province vca-province--inactive cursor-default fill-surface-muted stroke-border-strong"
-								vector-effect="non-scaling-stroke"
-							/>
-						),
-					)
-				}
-			</g>
-
-			<!-- Layer 2: Country-level province count circles (Nivel 1) -->
-			<g data-layer-province-markers>
-				{
-					renderedProvinces
-						.filter((prov) => prov.isActive)
-						.map((prov) => (
-							<g
-								class="vca-province-marker cursor-pointer"
-								data-province-marker
-								data-province-id={prov.id}
-								aria-hidden="true"
-							>
-								<circle
-									cx={prov.cx}
-									cy={prov.cy}
-									r="20"
-									class="fill-transparent"
-								/>
-								<circle
-									cx={prov.cx}
-									cy={prov.cy}
-									r="14"
-									class="vca-marker-circle fill-secondary stroke-surface"
-									stroke-width="2"
+				<!-- Layer 1: Province paths -->
+				<g data-layer-provinces>
+					{
+						renderedProvinces.map((prov) =>
+							prov.isActive ? (
+								<path
+									id={prov.id}
+									d={prov.d}
+									data-province-path
+									data-province-id={prov.id}
+									data-province-name={prov.nombre}
+									data-province-count={prov.count}
+									tabindex="0"
+									role="button"
+									aria-label={prov.ariaLabel}
+									class="vca-province vca-province--active cursor-pointer fill-primary stroke-surface hover:fill-primary-hover active:fill-primary-active"
 									vector-effect="non-scaling-stroke"
 								/>
-								<text
-									x={prov.cx}
-									y={prov.cy}
-									text-anchor="middle"
-									dominant-baseline="central"
-									class="pointer-events-none fill-secondary-foreground font-mono text-[11px] font-semibold"
-								>
-									{prov.count}
-								</text>
-							</g>
-						))
-				}
-			</g>
+							) : (
+								<path
+									id={prov.id}
+									d={prov.d}
+									data-province-path
+									data-province-id={prov.id}
+									data-province-name={prov.nombre}
+									data-province-count="0"
+									aria-disabled="true"
+									class="vca-province vca-province--inactive cursor-default fill-surface-muted stroke-border-strong"
+									vector-effect="non-scaling-stroke"
+								/>
+							),
+						)
+					}
+				</g>
 
-			<!-- Layer 3: Province-level locality circles (Nivel 2, populated dynamically on zoom) -->
-			<g data-layer-locality-markers class="hidden"></g>
-		</svg>
+				<!-- Layer 2: Country-level province count circles (Nivel 1) -->
+				<g data-layer-province-markers>
+					{
+						renderedProvinces
+							.filter((prov) => prov.isActive)
+							.map((prov) => (
+								<g
+									class="vca-province-marker cursor-pointer"
+									data-province-marker
+									data-province-id={prov.id}
+									aria-hidden="true"
+								>
+									<circle
+										cx={prov.cx}
+										cy={prov.cy}
+										r="24"
+										data-marker-hit
+										class="fill-transparent"
+									/>
+									<circle
+										cx={prov.cx}
+										cy={prov.cy}
+										r="16"
+										data-marker-circle
+										class="vca-marker-circle fill-secondary stroke-surface"
+										stroke-width="2"
+										vector-effect="non-scaling-stroke"
+									/>
+									<text
+										x={prov.cx}
+										y={prov.cy}
+										text-anchor="middle"
+										dominant-baseline="central"
+										data-marker-label
+										font-size="14px"
+										class="pointer-events-none fill-secondary-foreground font-mono font-semibold"
+									>
+										{prov.count}
+									</text>
+								</g>
+							))
+					}
+				</g>
+
+				<!-- Layer 3: Province-level locality & cluster circles (Nivel 2, populated dynamically) -->
+				<g data-layer-locality-markers class="hidden"></g>
+			</svg>
+
+			<!-- Floating zoom controls (Nivel 1 & Nivel 2) -->
+			<div
+				class="vca-zoom-controls absolute right-sm bottom-sm z-10 flex flex-col rounded-lg border border-border-strong bg-surface/95 shadow-sm backdrop-blur-xs"
+				role="group"
+				aria-label="Controles de zoom del mapa"
+				data-zoom-controls
+			>
+				<button
+					type="button"
+					data-zoom-in
+					aria-label="Acercar mapa"
+					aria-disabled="false"
+					class="vca-zoom-btn inline-flex items-center justify-center rounded-t-lg border-b border-border text-text hover:bg-bg-subtle active:bg-surface-muted"
+				>
+					<svg
+						aria-hidden="true"
+						focusable="false"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="h-4 w-4"
+					>
+						<path d="M12 5v14"></path>
+						<path d="M5 12h14"></path>
+					</svg>
+				</button>
+				<button
+					type="button"
+					data-zoom-out
+					aria-label="Alejar mapa"
+					aria-disabled="true"
+					class="vca-zoom-btn inline-flex items-center justify-center rounded-b-lg text-text hover:bg-bg-subtle active:bg-surface-muted"
+				>
+					<svg
+						aria-hidden="true"
+						focusable="false"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="h-4 w-4"
+					>
+						<path d="M5 12h14"></path>
+					</svg>
+				</button>
+			</div>
+		</div>
 
 		<!-- Province view footer action (Nivel 2) -->
 		<div
@@ -413,8 +475,53 @@ const serializedProvincias = JSON.stringify(
 </div>
 
 <style>
+	.vca-map-root {
+		max-inline-size: 29rem;
+	}
+
 	.vca-map-card {
 		container: vca-map-card / inline-size;
+	}
+
+	.vca-map-stage {
+		/* Allow native vertical page scrolling at 1x while enabling pinch-to-zoom */
+		touch-action: pan-y;
+	}
+
+	.vca-map-stage.is-zoomed {
+		/* When zoomed in, allow 2D drag panning without fighting page scroll */
+		touch-action: none;
+		cursor: grab;
+	}
+
+	.vca-map-stage.is-panning {
+		cursor: grabbing;
+	}
+
+	.vca-zoom-btn {
+		min-inline-size: 38px;
+		min-block-size: 38px;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			opacity 150ms ease;
+	}
+
+	.vca-zoom-btn[aria-disabled='true'] {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+
+	.vca-zoom-btn[aria-disabled='true']:hover,
+	.vca-zoom-btn[aria-disabled='true']:active {
+		background-color: transparent;
+	}
+
+	.vca-zoom-btn:focus-visible {
+		position: relative;
+		z-index: 1;
+		outline: 3px solid var(--color-border-focus);
+		outline-offset: 2px;
 	}
 
 	.vca-province-toolbar:not([hidden]) {
@@ -438,7 +545,8 @@ const serializedProvincias = JSON.stringify(
 	}
 
 	.vca-province:focus-visible,
-	.vca-locality-marker:focus-visible,
+	.vca-map-svg :global(.vca-locality-marker:focus-visible),
+	.vca-map-svg :global(.vca-cluster-marker:focus-visible),
 	.vca-map-back-btn:focus-visible {
 		outline: 3px solid var(--color-border-focus);
 		outline-offset: 2px;
@@ -455,23 +563,40 @@ const serializedProvincias = JSON.stringify(
 		pointer-events: none;
 	}
 
-	.vca-marker-circle {
+	.vca-marker-circle,
+	.vca-map-svg :global(.vca-marker-circle),
+	.vca-map-svg :global(.vca-cluster-circle) {
 		transition: fill 150ms ease;
 	}
 
 	.vca-province-marker:hover .vca-marker-circle,
-	.vca-locality-marker:hover .vca-marker-circle {
+	.vca-map-svg :global(.vca-locality-marker:hover .vca-marker-circle) {
 		fill: var(--color-secondary-hover);
 	}
 
 	.vca-province-marker:active .vca-marker-circle,
-	.vca-locality-marker:active .vca-marker-circle {
+	.vca-map-svg :global(.vca-locality-marker:active .vca-marker-circle) {
 		fill: var(--color-secondary-active);
+	}
+
+	.vca-map-svg :global(.vca-cluster-marker:hover .vca-cluster-circle) {
+		fill: var(--color-primary-hover);
+	}
+
+	.vca-map-svg :global(.vca-cluster-marker:active .vca-cluster-circle) {
+		fill: var(--color-primary-active);
+	}
+
+	.vca-map-svg :global(.vca-cluster-halo) {
+		fill: var(--color-primary);
+		opacity: 0.22;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		.vca-province-marker .vca-marker-circle,
-		.vca-locality-marker .vca-marker-circle {
+		.vca-map-svg :global(.vca-locality-marker .vca-marker-circle),
+		.vca-map-svg :global(.vca-cluster-marker .vca-cluster-circle),
+		.vca-map-svg :global(.vca-cluster-marker .vca-cluster-halo) {
 			transition:
 				fill 150ms ease,
 				transform 150ms ease;
@@ -480,13 +605,16 @@ const serializedProvincias = JSON.stringify(
 		}
 
 		.vca-province-marker:hover .vca-marker-circle,
-		.vca-locality-marker:hover .vca-marker-circle {
-			transform: scale(1.1);
+		.vca-map-svg :global(.vca-locality-marker:hover .vca-marker-circle),
+		.vca-map-svg :global(.vca-cluster-marker:hover .vca-cluster-circle),
+		.vca-map-svg :global(.vca-cluster-marker:hover .vca-cluster-halo) {
+			transform: scale(1.08);
 		}
 	}
 
 	@media (pointer: coarse) {
-		.vca-map-back-btn {
+		.vca-map-back-btn,
+		.vca-zoom-btn {
 			min-block-size: 44px;
 			min-inline-size: 44px;
 		}
@@ -528,9 +656,23 @@ const serializedProvincias = JSON.stringify(
 		h: number;
 	}
 
-	const COUNTRY_VIEWBOX: ViewBoxRect = { x: 0, y: 0, w: 1000, h: 1000 };
+	interface LocalityCluster {
+		key: string;
+		cx: number;
+		cy: number;
+		localidades: LocalidadNode[];
+		uniqueVetCount: number;
+	}
+
+	const COUNTRY_BOUNDS: ViewBoxRect = { x: 266, y: 20, w: 468, h: 960 };
 	const SVG_NS = 'http://www.w3.org/2000/svg';
-	const ZOOM_DURATION_MS = 400;
+	const ZOOM_DURATION_MS = 380;
+	const STEP_ZOOM_FACTOR = 1.65;
+	const DBLCLICK_ZOOM_FACTOR = 1.8;
+	const MAX_ZOOM_COUNTRY = 8;
+	const MAX_ZOOM_PROVINCE = 18;
+	const DRAG_THRESHOLD_PX = 6;
+	const ZOOM_EPSILON = 1.01;
 
 	const formatVetCount = (count: number): string =>
 		count === 1 ? '1 veterinario' : `${count} veterinarios`;
@@ -539,15 +681,21 @@ const serializedProvincias = JSON.stringify(
 		`${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`;
 
 	const parseViewBox = (raw: string | null): ViewBoxRect => {
-		if (!raw) return { ...COUNTRY_VIEWBOX };
+		if (!raw) return { ...COUNTRY_BOUNDS };
 		const parts = raw.trim().split(/\s+/).map(Number);
 		if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
-			return { ...COUNTRY_VIEWBOX };
+			return { ...COUNTRY_BOUNDS };
 		}
 		return { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
 	};
 
+	const countUniqueVets = (localidades: LocalidadNode[]): number =>
+		new Set(
+			localidades.flatMap((loc) => loc.veterinarios.map((vet) => vet.id)),
+		).size;
+
 	const initMap = (root: HTMLElement) => {
+		const stage = root.querySelector<HTMLElement>('[data-map-stage]');
 		const svg = root.querySelector<SVGSVGElement>('[data-map-svg]');
 		const provinceMarkersLayer = root.querySelector<SVGGElement>(
 			'[data-layer-province-markers]',
@@ -558,6 +706,8 @@ const serializedProvincias = JSON.stringify(
 		const toolbar = root.querySelector<HTMLElement>('[data-province-toolbar]');
 		const footer = root.querySelector<HTMLElement>('[data-province-footer]');
 		const backBtn = root.querySelector<HTMLButtonElement>('[data-map-back]');
+		const zoomInBtn = root.querySelector<HTMLButtonElement>('[data-zoom-in]');
+		const zoomOutBtn = root.querySelector<HTMLButtonElement>('[data-zoom-out]');
 		const activeNameEl = root.querySelector<HTMLElement>(
 			'[data-active-province-name]',
 		);
@@ -572,6 +722,7 @@ const serializedProvincias = JSON.stringify(
 		);
 
 		if (
+			!stage ||
 			!svg ||
 			!provinceMarkersLayer ||
 			!localityMarkersLayer ||
@@ -600,7 +751,13 @@ const serializedProvincias = JSON.stringify(
 		);
 
 		let currentProvinceId: string | null = null;
+		let activeContentBounds: ViewBoxRect = { ...COUNTRY_BOUNDS };
+		let baseViewBox: ViewBoxRect = { ...COUNTRY_BOUNDS };
+		let currentViewBox: ViewBoxRect = parseViewBox(svg.getAttribute('viewBox'));
 		let animFrameId: number | null = null;
+		let lastClusterSignature = '';
+		let suppressClickUntil = 0;
+		let liveAnnounceTimer: number | null = null;
 
 		const prefersReducedMotion = (): boolean =>
 			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -608,27 +765,507 @@ const serializedProvincias = JSON.stringify(
 		const isCoarsePointer = (): boolean =>
 			window.matchMedia('(pointer: coarse)').matches;
 
-		const announce = (message: string) => {
-			if (!liveRegion) return;
-			liveRegion.textContent = '';
-			window.setTimeout(() => {
-				liveRegion.textContent = message;
-			}, 30);
+		const getMaxZoom = (): number =>
+			currentProvinceId ? MAX_ZOOM_PROVINCE : MAX_ZOOM_COUNTRY;
+
+		const getStageRect = (): DOMRect => stage.getBoundingClientRect();
+
+		const getStageAspect = (): number => {
+			const rect = getStageRect();
+			if (rect.width > 0 && rect.height > 0) {
+				return rect.width / rect.height;
+			}
+			return COUNTRY_BOUNDS.w / COUNTRY_BOUNDS.h;
 		};
 
-		const animateViewBox = (target: ViewBoxRect, onDone?: () => void) => {
+		const fitBoundsToStage = (bounds: ViewBoxRect): ViewBoxRect => {
+			const aspect = getStageAspect();
+			const boundsAspect = bounds.w / bounds.h;
+			const centerX = bounds.x + bounds.w / 2;
+			const centerY = bounds.y + bounds.h / 2;
+
+			if (boundsAspect < aspect) {
+				const h = bounds.h;
+				const w = h * aspect;
+				return { x: centerX - w / 2, y: centerY - h / 2, w, h };
+			}
+			const w = bounds.w;
+			const h = w / aspect;
+			return { x: centerX - w / 2, y: centerY - h / 2, w, h };
+		};
+
+		const clampViewBox = (
+			vb: ViewBoxRect,
+			base: ViewBoxRect,
+			maxZoom: number,
+		): ViewBoxRect => {
+			const minW = base.w / maxZoom;
+			const w = Math.max(minW, Math.min(base.w, vb.w));
+			const aspect = base.w / base.h;
+			const h = w / aspect;
+
+			const minX = base.x;
+			const maxX = base.x + base.w - w;
+			const minY = base.y;
+			const maxY = base.y + base.h - h;
+
+			const x =
+				maxX <= minX ? base.x : Math.max(minX, Math.min(maxX, vb.x));
+			const y =
+				maxY <= minY ? base.y : Math.max(minY, Math.min(maxY, vb.y));
+
+			return { x, y, w, h };
+		};
+
+		const getZoomFactor = (vb: ViewBoxRect = currentViewBox): number =>
+			baseViewBox.w > 0 && vb.w > 0 ? baseViewBox.w / vb.w : 1;
+
+		const getSvgUnitsPerPx = (vb: ViewBoxRect = currentViewBox): number => {
+			const rect = getStageRect();
+			if (rect.width <= 0 || rect.height <= 0) return vb.w / 400;
+			return Math.max(vb.w / rect.width, vb.h / rect.height);
+		};
+
+		const clientToSvgPoint = (
+			clientX: number,
+			clientY: number,
+			vb: ViewBoxRect = currentViewBox,
+		): { x: number; y: number } => {
+			const rect = getStageRect();
+			const normX = rect.width > 0 ? (clientX - rect.left) / rect.width : 0.5;
+			const normY = rect.height > 0 ? (clientY - rect.top) / rect.height : 0.5;
+			return {
+				x: vb.x + normX * vb.w,
+				y: vb.y + normY * vb.h,
+			};
+		};
+
+		const announce = (message: string, debounceMs = 0) => {
+			if (!liveRegion) return;
+			if (liveAnnounceTimer !== null) {
+				window.clearTimeout(liveAnnounceTimer);
+				liveAnnounceTimer = null;
+			}
+			liveAnnounceTimer = window.setTimeout(() => {
+				liveRegion.textContent = '';
+				window.setTimeout(() => {
+					liveRegion.textContent = message;
+				}, 30);
+			}, debounceMs);
+		};
+
+		const updateZoomUI = () => {
+			const zoom = getZoomFactor();
+			const isZoomed = zoom > ZOOM_EPSILON;
+			const atMax = zoom >= getMaxZoom() - 0.05;
+
+			stage.classList.toggle('is-zoomed', isZoomed);
+
+			if (zoomInBtn) {
+				zoomInBtn.setAttribute('aria-disabled', String(atMax));
+			}
+			if (zoomOutBtn) {
+				zoomOutBtn.setAttribute('aria-disabled', String(!isZoomed));
+			}
+		};
+
+		const syncProvinceMarkersScale = (vb: ViewBoxRect) => {
+			const unitsPerPx = getSvgUnitsPerPx(vb);
+			const coarse = isCoarsePointer();
+			const visibleR = (coarse ? 15 : 13) * unitsPerPx;
+			const hitR = (coarse ? 22 : 20) * unitsPerPx;
+			const fontSize = (coarse ? 13 : 12) * unitsPerPx;
+
+			for (const markerEl of provinceMarkers) {
+				const hitCircle = markerEl.querySelector<SVGCircleElement>(
+					'[data-marker-hit]',
+				);
+				const circle = markerEl.querySelector<SVGCircleElement>(
+					'[data-marker-circle]',
+				);
+				const label =
+					markerEl.querySelector<SVGTextElement>('[data-marker-label]');
+
+				hitCircle?.setAttribute('r', hitR.toFixed(2));
+				circle?.setAttribute('r', visibleR.toFixed(2));
+				label?.setAttribute('font-size', `${fontSize.toFixed(2)}px`);
+			}
+		};
+
+		const clusterLocalidades = (
+			localidades: LocalidadNode[],
+			thresholdSvg: number,
+		): LocalityCluster[] => {
+			const activeLocs = localidades.filter(
+				(loc) => loc.veterinarios.length > 0,
+			);
+			const clusters: Array<{
+				localidades: LocalidadNode[];
+				cx: number;
+				cy: number;
+			}> = activeLocs.map((loc) => ({
+				localidades: [loc],
+				cx: loc.cx,
+				cy: loc.cy,
+			}));
+
+			while (clusters.length > 1) {
+				let bestI = -1;
+				let bestJ = -1;
+				let bestDist = Infinity;
+
+				for (let i = 0; i < clusters.length; i++) {
+					for (let j = i + 1; j < clusters.length; j++) {
+						const dist = Math.hypot(
+							clusters[i].cx - clusters[j].cx,
+							clusters[i].cy - clusters[j].cy,
+						);
+						if (dist < thresholdSvg && dist < bestDist) {
+							bestDist = dist;
+							bestI = i;
+							bestJ = j;
+						}
+					}
+				}
+
+				if (bestI === -1) break;
+
+				const mergedLocs = [
+					...clusters[bestI].localidades,
+					...clusters[bestJ].localidades,
+				];
+				const sumX = mergedLocs.reduce((acc, loc) => acc + loc.cx, 0);
+				const sumY = mergedLocs.reduce((acc, loc) => acc + loc.cy, 0);
+
+				clusters[bestI] = {
+					localidades: mergedLocs,
+					cx: sumX / mergedLocs.length,
+					cy: sumY / mergedLocs.length,
+				};
+				clusters.splice(bestJ, 1);
+			}
+
+			return clusters.map((cluster) => {
+				const sorted = [...cluster.localidades].sort((a, b) =>
+					a.nombre.localeCompare(b.nombre, 'es-AR'),
+				);
+				return {
+					key: sorted.map((loc) => loc.id).join('+'),
+					cx: cluster.cx,
+					cy: cluster.cy,
+					localidades: sorted,
+					uniqueVetCount: countUniqueVets(sorted),
+				};
+			});
+		};
+
+		const updateExistingLocalityMarkerSizes = (unitsPerPx: number) => {
+			const coarse = isCoarsePointer();
+			const singleR = (coarse ? 18 : 15) * unitsPerPx;
+			const clusterR = (coarse ? 20 : 17) * unitsPerPx;
+			const haloR = (coarse ? 26 : 23) * unitsPerPx;
+			const hitR = 22 * unitsPerPx;
+			const singleFont = (coarse ? 14 : 13) * unitsPerPx;
+			const clusterFont = (coarse ? 15 : 14) * unitsPerPx;
+
+			const groups = localityMarkersLayer.querySelectorAll<SVGGElement>(
+				'[data-locality-node]',
+			);
+			for (const group of groups) {
+				const isCluster = group.dataset.isCluster === 'true';
+				const hitCircle =
+					group.querySelector<SVGCircleElement>('[data-marker-hit]');
+				const haloCircle =
+					group.querySelector<SVGCircleElement>('[data-cluster-halo]');
+				const circle = group.querySelector<SVGCircleElement>(
+					'[data-marker-circle]',
+				);
+				const label =
+					group.querySelector<SVGTextElement>('[data-marker-label]');
+
+				hitCircle?.setAttribute(
+					'r',
+					Math.max(hitR, isCluster ? haloR : singleR * 1.25).toFixed(2),
+				);
+				haloCircle?.setAttribute('r', haloR.toFixed(2));
+				circle?.setAttribute(
+					'r',
+					(isCluster ? clusterR : singleR).toFixed(2),
+				);
+				label?.setAttribute(
+					'font-size',
+					`${(isCluster ? clusterFont : singleFont).toFixed(2)}px`,
+				);
+			}
+		};
+
+		const zoomIntoCluster = (
+			provincia: ProvinciaNode,
+			cluster: LocalityCluster,
+			fromKeyboard = false,
+		) => {
+			const locs = cluster.localidades;
+			let minX = Infinity;
+			let maxX = -Infinity;
+			let minY = Infinity;
+			let maxY = -Infinity;
+			let minPairDist = Infinity;
+
+			for (let i = 0; i < locs.length; i++) {
+				const a = locs[i];
+				if (a.cx < minX) minX = a.cx;
+				if (a.cx > maxX) maxX = a.cx;
+				if (a.cy < minY) minY = a.cy;
+				if (a.cy > maxY) maxY = a.cy;
+				for (let j = i + 1; j < locs.length; j++) {
+					const b = locs[j];
+					const d = Math.hypot(a.cx - b.cx, a.cy - b.cy);
+					if (d < minPairDist) minPairDist = d;
+				}
+			}
+
+			const maxZoom = getMaxZoom();
+			const minAllowedW = baseViewBox.w / maxZoom;
+			const alreadyAtMax = currentViewBox.w <= minAllowedW * 1.05;
+
+			if (alreadyAtMax || !Number.isFinite(minPairDist) || minPairDist < 0.01) {
+				root.dispatchEvent(
+					new CustomEvent('vca:select-cluster', {
+						bubbles: true,
+						detail: { provincia, localidades: locs },
+					}),
+				);
+				return;
+			}
+
+			const rect = getStageRect();
+			const coarse = isCoarsePointer();
+			const singleRadiusPx = coarse ? 18 : 15;
+			// Target screen distance between closest pair: diameter + 18px clear breathing room
+			const targetSeparationPx = singleRadiusPx * 2 + 18;
+			const neededUnitsPerPx = minPairDist / targetSeparationPx;
+			const neededWForSplit = neededUnitsPerPx * Math.max(rect.width, 300);
+
+			const spanW = Math.max(maxX - minX, 0.5) * 2.4;
+			const spanH = Math.max(maxY - minY, 0.5) * 2.4;
+			const centerX = (minX + maxX) / 2;
+			const centerY = (minY + maxY) / 2;
+			const fittedSpan = fitBoundsToStage({
+				x: centerX - spanW / 2,
+				y: centerY - spanH / 2,
+				w: spanW,
+				h: spanH,
+			});
+
+			let desiredW = Math.min(fittedSpan.w, currentViewBox.w * 0.55);
+			if (locs.length === 2) {
+				desiredW = Math.min(desiredW, neededWForSplit);
+			}
+
+			const aspect = baseViewBox.w / baseViewBox.h;
+			const clampedW = Math.max(minAllowedW, Math.min(currentViewBox.w * 0.8, desiredW));
+			const clampedH = clampedW / aspect;
+
+			const target = clampViewBox(
+				{
+					x: centerX - clampedW / 2,
+					y: centerY - clampedH / 2,
+					w: clampedW,
+					h: clampedH,
+				},
+				baseViewBox,
+				maxZoom,
+			);
+
+			const names = locs.map((l) => l.nombre).join(', ');
+			animateViewBox(target, () => {
+				if (fromKeyboard) {
+					const firstMarker = localityMarkersLayer.querySelector<SVGGElement>(
+						'[data-locality-node]',
+					);
+					firstMarker?.focus({ preventScroll: true });
+				}
+			});
+			announce(
+				`Acercando zona con ${locs.length} localidades: ${names}.`,
+			);
+		};
+
+		const syncLocalityMarkers = (
+			provincia: ProvinciaNode,
+			vb: ViewBoxRect,
+			forceRebuild = false,
+		) => {
+			const unitsPerPx = getSvgUnitsPerPx(vb);
+			const coarse = isCoarsePointer();
+			const singleRadiusPx = coarse ? 18 : 15;
+			const thresholdSvg = (singleRadiusPx * 2 + 6) * unitsPerPx;
+
+			const clusters = clusterLocalidades(provincia.localidades, thresholdSvg);
+			const signature = clusters.map((c) => c.key).join('|');
+
+			if (!forceRebuild && signature === lastClusterSignature) {
+				updateExistingLocalityMarkerSizes(unitsPerPx);
+				return;
+			}
+
+			lastClusterSignature = signature;
+			localityMarkersLayer.replaceChildren();
+
+			for (const cluster of clusters) {
+				const isCluster = cluster.localidades.length > 1;
+				const group = document.createElementNS(SVG_NS, 'g');
+				group.setAttribute(
+					'class',
+					isCluster
+						? 'vca-cluster-marker cursor-pointer'
+						: 'vca-locality-marker cursor-pointer',
+				);
+				group.setAttribute('role', 'button');
+				group.setAttribute('tabindex', '0');
+				group.dataset.localityNode = 'true';
+				group.dataset.isCluster = String(isCluster);
+
+				if (isCluster) {
+					const names = cluster.localidades.map((l) => l.nombre).join(', ');
+					group.setAttribute(
+						'aria-label',
+						`Agrupación de ${cluster.localidades.length} localidades (${names}): ${formatVetCount(cluster.uniqueVetCount)}. Activar para acercar.`,
+					);
+				} else {
+					const loc = cluster.localidades[0];
+					group.dataset.localityId = loc.id;
+					group.setAttribute(
+						'aria-label',
+						`Localidad de ${loc.nombre}: ${formatVetCount(cluster.uniqueVetCount)}`,
+					);
+				}
+
+				const hitCircle = document.createElementNS(SVG_NS, 'circle');
+				hitCircle.setAttribute('cx', cluster.cx.toFixed(2));
+				hitCircle.setAttribute('cy', cluster.cy.toFixed(2));
+				hitCircle.setAttribute('data-marker-hit', 'true');
+				hitCircle.setAttribute('class', 'fill-transparent');
+
+				const circle = document.createElementNS(SVG_NS, 'circle');
+				circle.setAttribute('cx', cluster.cx.toFixed(2));
+				circle.setAttribute('cy', cluster.cy.toFixed(2));
+				circle.setAttribute('data-marker-circle', 'true');
+				circle.setAttribute('stroke-width', '2');
+				circle.setAttribute('vector-effect', 'non-scaling-stroke');
+				circle.setAttribute(
+					'class',
+					isCluster
+						? 'vca-cluster-circle fill-primary stroke-surface'
+						: 'vca-marker-circle fill-secondary stroke-surface',
+				);
+
+				const label = document.createElementNS(SVG_NS, 'text');
+				label.setAttribute('x', cluster.cx.toFixed(2));
+				label.setAttribute('y', cluster.cy.toFixed(2));
+				label.setAttribute('text-anchor', 'middle');
+				label.setAttribute('dominant-baseline', 'central');
+				label.setAttribute('data-marker-label', 'true');
+				label.setAttribute(
+					'class',
+					isCluster
+						? 'pointer-events-none fill-primary-foreground font-mono font-semibold'
+						: 'pointer-events-none fill-secondary-foreground font-mono font-semibold',
+				);
+				label.textContent = String(cluster.uniqueVetCount);
+
+				const activateNode = (fromKeyboard = false) => {
+					if (isCluster) {
+						zoomIntoCluster(provincia, cluster, fromKeyboard);
+					} else {
+						root.dispatchEvent(
+							new CustomEvent('vca:select-locality', {
+								bubbles: true,
+								detail: { provincia, localidad: cluster.localidades[0] },
+							}),
+						);
+					}
+				};
+
+				group.addEventListener('click', (e) => {
+					e.stopPropagation();
+					activateNode(false);
+				});
+
+				// Native button keyboard parity: Enter on keydown, Space on keyup
+				group.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						activateNode(true);
+					} else if (e.key === ' ') {
+						e.preventDefault();
+					}
+				});
+
+				group.addEventListener('keyup', (e) => {
+					if (e.key === ' ') {
+						e.preventDefault();
+						activateNode(true);
+					}
+				});
+
+				if (isCluster) {
+					const halo = document.createElementNS(SVG_NS, 'circle');
+					halo.setAttribute('cx', cluster.cx.toFixed(2));
+					halo.setAttribute('cy', cluster.cy.toFixed(2));
+					halo.setAttribute('data-cluster-halo', 'true');
+					halo.setAttribute('class', 'vca-cluster-halo pointer-events-none');
+					group.append(hitCircle, halo, circle, label);
+				} else {
+					group.append(hitCircle, circle, label);
+				}
+
+				localityMarkersLayer.append(group);
+			}
+
+			updateExistingLocalityMarkerSizes(unitsPerPx);
+			localityMarkersLayer.classList.remove('hidden');
+		};
+
+		const syncMarkersForViewBox = (
+			vb: ViewBoxRect,
+			forceRebuild = false,
+		) => {
+			if (currentProvinceId) {
+				const prov = provinciasById.get(currentProvinceId);
+				if (prov) syncLocalityMarkers(prov, vb, forceRebuild);
+			} else {
+				syncProvinceMarkersScale(vb);
+			}
+		};
+
+		const setViewBoxImmediate = (
+			vb: ViewBoxRect,
+			forceRebuild = false,
+		) => {
+			currentViewBox = vb;
+			svg.setAttribute('viewBox', formatViewBox(vb));
+			updateZoomUI();
+			syncMarkersForViewBox(vb, forceRebuild);
+		};
+
+		const cancelAnimation = () => {
 			if (animFrameId !== null) {
 				cancelAnimationFrame(animFrameId);
 				animFrameId = null;
 			}
+		};
+
+		const animateViewBox = (target: ViewBoxRect, onDone?: () => void) => {
+			cancelAnimation();
 
 			if (prefersReducedMotion()) {
-				svg.setAttribute('viewBox', formatViewBox(target));
+				setViewBoxImmediate(target);
 				onDone?.();
 				return;
 			}
 
-			const start = parseViewBox(svg.getAttribute('viewBox'));
+			const start = { ...currentViewBox };
 			const startTime = performance.now();
 
 			const step = (now: number) => {
@@ -643,7 +1280,7 @@ const serializedProvincias = JSON.stringify(
 					w: start.w + (target.w - start.w) * eased,
 					h: start.h + (target.h - start.h) * eased,
 				};
-				svg.setAttribute('viewBox', formatViewBox(next));
+				setViewBoxImmediate(next);
 
 				if (t < 1) {
 					animFrameId = requestAnimationFrame(step);
@@ -656,126 +1293,57 @@ const serializedProvincias = JSON.stringify(
 			animFrameId = requestAnimationFrame(step);
 		};
 
-		const computeProvinceViewBox = (pathEl: SVGPathElement): ViewBoxRect => {
-			const bbox = pathEl.getBBox();
-			const maxDim = Math.max(bbox.width, bbox.height);
-			const padding = Math.max(maxDim * 0.22, 12);
-			const size = Math.min(1000, Math.max(maxDim + padding * 2, 64));
+		const zoomByFactorAt = (
+			factor: number,
+			anchorSvg: { x: number; y: number },
+			animate: boolean,
+		) => {
+			const maxZoom = getMaxZoom();
+			const targetW = Math.max(
+				baseViewBox.w / maxZoom,
+				Math.min(baseViewBox.w, currentViewBox.w / factor),
+			);
+			const aspect = baseViewBox.w / baseViewBox.h;
+			const targetH = targetW / aspect;
 
-			const centerX = bbox.x + bbox.width / 2;
-			const centerY = bbox.y + bbox.height / 2;
+			const normX = (anchorSvg.x - currentViewBox.x) / currentViewBox.w;
+			const normY = (anchorSvg.y - currentViewBox.y) / currentViewBox.h;
 
-			let x = centerX - size / 2;
-			let y = centerY - size / 2;
+			const next = clampViewBox(
+				{
+					x: anchorSvg.x - normX * targetW,
+					y: anchorSvg.y - normY * targetH,
+					w: targetW,
+					h: targetH,
+				},
+				baseViewBox,
+				maxZoom,
+			);
 
-			// Clamp softly inside 0..1000 so the map stays framed
-			x = Math.max(0, Math.min(1000 - size, x));
-			y = Math.max(0, Math.min(1000 - size, y));
-
-			return { x, y, w: size, h: size };
+			if (animate) {
+				animateViewBox(next);
+			} else {
+				cancelAnimation();
+				setViewBoxImmediate(next);
+			}
 		};
 
-		const renderLocalityMarkers = (
-			provincia: ProvinciaNode,
-			targetViewBox: ViewBoxRect,
-		) => {
-			localityMarkersLayer.replaceChildren();
-
-			const scale = targetViewBox.w / 1000;
-			const visibleRadius = (isCoarsePointer() ? 20 : 16) * scale;
-			const hitRadius = Math.max(visibleRadius * 1.45, 28 * scale);
-			const fontSize = Math.max(12 * scale, 1.5);
-
-			for (const localidad of provincia.localidades) {
-				const count = localidad.veterinarios.length;
-				if (count === 0) continue;
-
-				const group = document.createElementNS(SVG_NS, 'g');
-				group.setAttribute('class', 'vca-locality-marker cursor-pointer');
-				group.setAttribute('role', 'button');
-				group.setAttribute('tabindex', '0');
-				group.setAttribute(
-					'aria-label',
-					`Localidad de ${localidad.nombre}: ${formatVetCount(count)}`,
-				);
-				group.dataset.localityId = localidad.id;
-
-				const hitCircle = document.createElementNS(SVG_NS, 'circle');
-				hitCircle.setAttribute('cx', String(localidad.cx));
-				hitCircle.setAttribute('cy', String(localidad.cy));
-				hitCircle.setAttribute('r', hitRadius.toFixed(2));
-				hitCircle.setAttribute('class', 'fill-transparent');
-
-				const circle = document.createElementNS(SVG_NS, 'circle');
-				circle.setAttribute('cx', String(localidad.cx));
-				circle.setAttribute('cy', String(localidad.cy));
-				circle.setAttribute('r', visibleRadius.toFixed(2));
-				circle.setAttribute(
-					'class',
-					'vca-marker-circle fill-secondary stroke-surface',
-				);
-				circle.setAttribute('stroke-width', '2');
-				circle.setAttribute('vector-effect', 'non-scaling-stroke');
-
-				const label = document.createElementNS(SVG_NS, 'text');
-				label.setAttribute('x', String(localidad.cx));
-				label.setAttribute('y', String(localidad.cy));
-				label.setAttribute('text-anchor', 'middle');
-				label.setAttribute('dominant-baseline', 'central');
-				label.setAttribute(
-					'class',
-					'pointer-events-none fill-secondary-foreground font-mono font-semibold',
-				);
-				label.setAttribute('font-size', `${fontSize.toFixed(2)}px`);
-				label.textContent = String(count);
-
-				const activateLocality = () => {
-					root.dispatchEvent(
-						new CustomEvent('vca:select-locality', {
-							bubbles: true,
-							detail: { provincia, localidad },
-						}),
-					);
-				};
-
-				group.addEventListener('click', (e) => {
-					e.stopPropagation();
-					activateLocality();
-				});
-
-				// Native button keyboard parity: Enter on keydown, Space on keyup
-				group.addEventListener('keydown', (e) => {
-					if (e.key === 'Enter') {
-						e.preventDefault();
-						activateLocality();
-					} else if (e.key === ' ') {
-						e.preventDefault();
-					}
-				});
-
-				group.addEventListener('keyup', (e) => {
-					if (e.key === ' ') {
-						e.preventDefault();
-						activateLocality();
-					}
-				});
-
-				group.append(hitCircle, circle, label);
-				localityMarkersLayer.append(group);
-			}
-
-			localityMarkersLayer.classList.remove('hidden');
+		const computeProvinceBounds = (pathEl: SVGPathElement): ViewBoxRect => {
+			const bbox = pathEl.getBBox();
+			const padX = Math.max(bbox.width * 0.2, 6);
+			const padY = Math.max(bbox.height * 0.2, 6);
+			const w = Math.max(bbox.width + padX * 2, 22);
+			const h = Math.max(bbox.height + padY * 2, 22);
+			const cx = bbox.x + bbox.width / 2;
+			const cy = bbox.y + bbox.height / 2;
+			return { x: cx - w / 2, y: cy - h / 2, w, h };
 		};
 
 		const zoomToProvince = (provinceId: string) => {
 			const provincia = provinciasById.get(provinceId);
 			if (!provincia) return;
 
-			const totalVets = new Set(
-				provincia.localidades.flatMap((loc) =>
-					loc.veterinarios.map((v) => v.id),
-				),
-			).size;
+			const totalVets = countUniqueVets(provincia.localidades);
 			if (totalVets === 0) return;
 
 			const targetPath = provincePaths.find(
@@ -784,7 +1352,9 @@ const serializedProvincias = JSON.stringify(
 			if (!targetPath) return;
 
 			currentProvinceId = provinceId;
-			const targetViewBox = computeProvinceViewBox(targetPath);
+			lastClusterSignature = '';
+			activeContentBounds = computeProvinceBounds(targetPath);
+			baseViewBox = fitBoundsToStage(activeContentBounds);
 
 			// Update visual and tab states on provinces
 			for (const pathEl of provincePaths) {
@@ -797,14 +1367,14 @@ const serializedProvincias = JSON.stringify(
 			}
 
 			provinceMarkersLayer.classList.add('hidden');
-			renderLocalityMarkers(provincia, targetViewBox);
+			syncLocalityMarkers(provincia, baseViewBox, true);
 
 			if (activeNameEl) activeNameEl.textContent = provincia.nombre;
 			if (activeCountEl) activeCountEl.textContent = formatVetCount(totalVets);
 			toolbar.hidden = false;
 			if (footer) footer.hidden = false;
 
-			animateViewBox(targetViewBox, () => {
+			animateViewBox(baseViewBox, () => {
 				backBtn.focus({ preventScroll: true });
 			});
 
@@ -816,6 +1386,9 @@ const serializedProvincias = JSON.stringify(
 		const resetToCountry = () => {
 			const previousProvinceId = currentProvinceId;
 			currentProvinceId = null;
+			lastClusterSignature = '';
+			activeContentBounds = { ...COUNTRY_BOUNDS };
+			baseViewBox = fitBoundsToStage(activeContentBounds);
 
 			localityMarkersLayer.classList.add('hidden');
 			localityMarkersLayer.replaceChildren();
@@ -831,7 +1404,7 @@ const serializedProvincias = JSON.stringify(
 
 			provinceMarkersLayer.classList.remove('hidden');
 
-			animateViewBox(COUNTRY_VIEWBOX, () => {
+			animateViewBox(baseViewBox, () => {
 				if (previousProvinceId) {
 					const prevPath = provincePaths.find(
 						(p) => p.dataset.provinceId === previousProvinceId,
@@ -842,6 +1415,288 @@ const serializedProvincias = JSON.stringify(
 
 			announce('Vista completa de Argentina.');
 		};
+
+		// Initialize viewBox cleanly to match stage aspect ratio
+		activeContentBounds = { ...COUNTRY_BOUNDS };
+		baseViewBox = fitBoundsToStage(activeContentBounds);
+		setViewBoxImmediate(baseViewBox);
+
+		// Keep aspect ratio and marker screen sizes calibrated on resize/orientation change
+		const resizeObserver = new ResizeObserver(() => {
+			const prevZoom = getZoomFactor();
+			const prevCenterX = currentViewBox.x + currentViewBox.w / 2;
+			const prevCenterY = currentViewBox.y + currentViewBox.h / 2;
+
+			baseViewBox = fitBoundsToStage(activeContentBounds);
+			const nextW = baseViewBox.w / Math.max(1, prevZoom);
+			const nextH = nextW / (baseViewBox.w / baseViewBox.h);
+
+			const next = clampViewBox(
+				{
+					x: prevCenterX - nextW / 2,
+					y: prevCenterY - nextH / 2,
+					w: nextW,
+					h: nextH,
+				},
+				baseViewBox,
+				getMaxZoom(),
+			);
+			setViewBoxImmediate(next);
+		});
+		resizeObserver.observe(stage);
+
+		// Floating zoom controls
+		zoomInBtn?.addEventListener('click', () => {
+			if (zoomInBtn.getAttribute('aria-disabled') === 'true') return;
+			const center = {
+				x: currentViewBox.x + currentViewBox.w / 2,
+				y: currentViewBox.y + currentViewBox.h / 2,
+			};
+			zoomByFactorAt(STEP_ZOOM_FACTOR, center, true);
+			announce(
+				`Zoom acercado (${Math.min(getMaxZoom(), getZoomFactor() * STEP_ZOOM_FACTOR).toFixed(1)}x).`,
+				150,
+			);
+		});
+
+		zoomOutBtn?.addEventListener('click', () => {
+			if (zoomOutBtn.getAttribute('aria-disabled') === 'true') return;
+			const center = {
+				x: currentViewBox.x + currentViewBox.w / 2,
+				y: currentViewBox.y + currentViewBox.h / 2,
+			};
+			zoomByFactorAt(1 / STEP_ZOOM_FACTOR, center, true);
+			announce(
+				`Zoom alejado (${Math.max(1, getZoomFactor() / STEP_ZOOM_FACTOR).toFixed(1)}x).`,
+				150,
+			);
+		});
+
+		// Ctrl + wheel (and trackpad pinch) without hijacking normal vertical page scroll
+		stage.addEventListener(
+			'wheel',
+			(e) => {
+				if (!e.ctrlKey && !e.metaKey) return;
+				e.preventDefault();
+				const factor = Math.max(
+					0.5,
+					Math.min(2, Math.exp(-e.deltaY * 0.004)),
+				);
+				const anchor = clientToSvgPoint(e.clientX, e.clientY);
+				zoomByFactorAt(factor, anchor, false);
+			},
+			{ passive: false },
+		);
+
+		// Desktop double-click zoom (avoiding conflicts with markers, buttons, or Level 1 active provinces)
+		svg.addEventListener('dblclick', (e) => {
+			const target = e.target as Element | null;
+			if (
+				target?.closest(
+					'[data-zoom-controls], [data-locality-node], [data-province-marker]',
+				)
+			) {
+				return;
+			}
+			if (!currentProvinceId && target?.closest('.vca-province--active')) {
+				return;
+			}
+			const anchor = clientToSvgPoint(e.clientX, e.clientY);
+			zoomByFactorAt(DBLCLICK_ZOOM_FACTOR, anchor, true);
+		});
+
+		// Suppress residual click events immediately after a pan or pinch gesture
+		svg.addEventListener(
+			'click',
+			(e) => {
+				if (performance.now() < suppressClickUntil) {
+					e.stopPropagation();
+					e.preventDefault();
+				}
+			},
+			true,
+		);
+
+		// Multi-touch pinch-to-zoom + 1-pointer drag panning (active when zoom > 1)
+		const activePointers = new Map<number, { x: number; y: number }>();
+		let dragState: {
+			pointerId: number;
+			startX: number;
+			startY: number;
+			startVb: ViewBoxRect;
+			isDragging: boolean;
+		} | null = null;
+		let pinchState: {
+			startDist: number;
+			startMidSvg: { x: number; y: number };
+			startVb: ViewBoxRect;
+		} | null = null;
+		let didGesture = false;
+
+		const startPinchFromPointers = () => {
+			const pts = Array.from(activePointers.values());
+			if (pts.length < 2) return;
+			const [p1, p2] = pts;
+			const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+			if (dist <= 0) return;
+
+			cancelAnimation();
+			const midX = (p1.x + p2.x) / 2;
+			const midY = (p1.y + p2.y) / 2;
+			pinchState = {
+				startDist: dist,
+				startMidSvg: clientToSvgPoint(midX, midY, currentViewBox),
+				startVb: { ...currentViewBox },
+			};
+			dragState = null;
+			didGesture = true;
+			stage.classList.remove('is-panning');
+		};
+
+		svg.addEventListener('pointerdown', (e) => {
+			if (e.pointerType === 'mouse' && e.button !== 0) return;
+			activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+			if (activePointers.size === 2) {
+				startPinchFromPointers();
+				return;
+			}
+
+			if (activePointers.size === 1) {
+				didGesture = false;
+				pinchState = null;
+				dragState = {
+					pointerId: e.pointerId,
+					startX: e.clientX,
+					startY: e.clientY,
+					startVb: { ...currentViewBox },
+					isDragging: false,
+				};
+			}
+		});
+
+		svg.addEventListener('pointermove', (e) => {
+			if (!activePointers.has(e.pointerId)) return;
+			activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+			if (activePointers.size >= 2 && pinchState) {
+				const pts = Array.from(activePointers.values());
+				const [p1, p2] = pts;
+				const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+				if (dist <= 0) return;
+
+				const scaleFactor = dist / pinchState.startDist;
+				const maxZoom = getMaxZoom();
+				const nextW = Math.max(
+					baseViewBox.w / maxZoom,
+					Math.min(baseViewBox.w, pinchState.startVb.w / scaleFactor),
+				);
+				const aspect = baseViewBox.w / baseViewBox.h;
+				const nextH = nextW / aspect;
+
+				const rect = getStageRect();
+				const midX = (p1.x + p2.x) / 2;
+				const midY = (p1.y + p2.y) / 2;
+				const normX = rect.width > 0 ? (midX - rect.left) / rect.width : 0.5;
+				const normY = rect.height > 0 ? (midY - rect.top) / rect.height : 0.5;
+
+				const next = clampViewBox(
+					{
+						x: pinchState.startMidSvg.x - normX * nextW,
+						y: pinchState.startMidSvg.y - normY * nextH,
+						w: nextW,
+						h: nextH,
+					},
+					baseViewBox,
+					maxZoom,
+				);
+				setViewBoxImmediate(next);
+				return;
+			}
+
+			if (
+				activePointers.size === 1 &&
+				dragState &&
+				dragState.pointerId === e.pointerId &&
+				getZoomFactor() > ZOOM_EPSILON
+			) {
+				const dx = e.clientX - dragState.startX;
+				const dy = e.clientY - dragState.startY;
+
+				if (!dragState.isDragging) {
+					if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+					cancelAnimation();
+					dragState.isDragging = true;
+					dragState.startVb = { ...currentViewBox };
+					dragState.startX = e.clientX;
+					dragState.startY = e.clientY;
+					didGesture = true;
+					stage.classList.add('is-panning');
+					try {
+						svg.setPointerCapture(e.pointerId);
+					} catch {
+						// Ignore capture failures on synthetic events
+					}
+					return;
+				}
+
+				const rect = getStageRect();
+				if (rect.width <= 0 || rect.height <= 0) return;
+
+				const dxSvg =
+					((e.clientX - dragState.startX) / rect.width) * dragState.startVb.w;
+				const dySvg =
+					((e.clientY - dragState.startY) / rect.height) * dragState.startVb.h;
+
+				const next = clampViewBox(
+					{
+						x: dragState.startVb.x - dxSvg,
+						y: dragState.startVb.y - dySvg,
+						w: dragState.startVb.w,
+						h: dragState.startVb.h,
+					},
+					baseViewBox,
+					getMaxZoom(),
+				);
+				setViewBoxImmediate(next);
+			}
+		});
+
+		const finishPointer = (e: PointerEvent) => {
+			if (!activePointers.has(e.pointerId)) return;
+			activePointers.delete(e.pointerId);
+
+			if (activePointers.size < 2) {
+				pinchState = null;
+			}
+
+			if (activePointers.size === 1 && didGesture) {
+				const [[remainingId, remainingPt]] = Array.from(
+					activePointers.entries(),
+				);
+				dragState = {
+					pointerId: remainingId,
+					startX: remainingPt.x,
+					startY: remainingPt.y,
+					startVb: { ...currentViewBox },
+					isDragging: getZoomFactor() > ZOOM_EPSILON,
+				};
+				return;
+			}
+
+			if (activePointers.size === 0) {
+				if (didGesture) {
+					suppressClickUntil = performance.now() + 250;
+				}
+				dragState = null;
+				pinchState = null;
+				didGesture = false;
+				stage.classList.remove('is-panning');
+			}
+		};
+
+		svg.addEventListener('pointerup', finishPointer);
+		svg.addEventListener('pointercancel', finishPointer);
 
 		// Bind active province path interactions (click + keyboard)
 		for (const pathEl of provincePaths) {

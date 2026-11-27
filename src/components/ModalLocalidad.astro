@@ -99,6 +99,11 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 		localidad: LocalidadNode;
 	}
 
+	interface SelectClusterDetail {
+		provincia: ProvinciaNode;
+		localidades: LocalidadNode[];
+	}
+
 	interface SearchResultItem {
 		veterinario: Veterinario;
 		ubicaciones: string[];
@@ -318,10 +323,75 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 			}
 		};
 
+		const openClusterDialog = ({
+			provincia,
+			localidades,
+		}: SelectClusterDetail) => {
+			const byVetId = new Map<
+				string,
+				{ veterinario: Veterinario; localidades: string[] }
+			>();
+
+			for (const loc of localidades) {
+				for (const vet of loc.veterinarios) {
+					const existing = byVetId.get(vet.id);
+					if (existing) {
+						if (!existing.localidades.includes(loc.nombre)) {
+							existing.localidades.push(loc.nombre);
+						}
+					} else {
+						byVetId.set(vet.id, {
+							veterinario: vet,
+							localidades: [loc.nombre],
+						});
+					}
+				}
+			}
+
+			const items = Array.from(byVetId.values()).sort((a, b) =>
+				a.veterinario.nombreCompleto.localeCompare(
+					b.veterinario.nombreCompleto,
+					'es-AR',
+				),
+			);
+
+			if (provinceEl) provinceEl.textContent = provincia.nombre;
+			if (localityEl) {
+				localityEl.textContent = localidades.map((l) => l.nombre).join(' · ');
+			}
+			if (countEl) {
+				countEl.textContent = formatVetCount(items.length);
+			}
+
+			if (listEl) {
+				const container = document.createElement('div');
+				container.className = 'flex flex-col gap-md';
+
+				for (const item of items) {
+					container.append(
+						createVetCard(item.veterinario, item.localidades.join(' · ')),
+					);
+				}
+
+				listEl.replaceChildren(container);
+				listEl.scrollTop = 0;
+			}
+
+			if (!dialog.open) {
+				dialog.showModal();
+			}
+		};
+
 		document.addEventListener('vca:select-locality', (event) => {
 			const detail = (event as CustomEvent<SelectLocalityDetail>).detail;
 			if (!detail?.localidad || !detail?.provincia) return;
 			openLocalityDialog(detail);
+		});
+
+		document.addEventListener('vca:select-cluster', (event) => {
+			const detail = (event as CustomEvent<SelectClusterDetail>).detail;
+			if (!detail?.localidades?.length || !detail?.provincia) return;
+			openClusterDialog(detail);
 		});
 
 		document.addEventListener('vca:search-results', (event) => {
